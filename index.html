@@ -1513,6 +1513,158 @@ function miniHourIndex(times,value){
  });
  return chosen;
 }
+/* Quick Drift Estimate — educational TWC/current + user-assumed wind leeway.
+   Wind's full speed is NEVER added as a drift velocity.
+   A fixed forecast snapshot is held constant for the requested half-hour horizon.
+   This is not a real IAMSAR leeway coefficient, probabilistic datum or SAR plan. */
+const DRIFT_EARTH_RADIUS_NM=3440.065;
+const DRIFT_COLORS={current:'#48bfe7',leeway:'#ffbd5d',total:'#63edb4'};
+let driftOverlay=null;
+function driftValidNumber(value){
+ return typeof value==='number'&&Number.isFinite(value);
+}
+function driftNormalizeDegrees(degrees){
+ return ((degrees%360)+360)%360;
+}
+function driftDestination(start,bearingDegrees,distanceNM){
+ if(!Array.isArray(start)||!driftValidNumber(start[0])||!driftValidNumber(start[1])||
+ !driftValidNumber(bearingDegrees)||!driftValidNumber(distanceNM)||distanceNM<0)throw Error('Invalid drift destination');
+ if(distanceNM===0)return start.slice();
+ const r=Math.PI/180,p1=start[0]*r,l1=start[1]*r,course=bearingDegrees*r;
+ const angularDistance=distanceNM/DRIFT_EARTH_RADIUS_NM;
+ const p2=Math.asin(Math.max(-1,Math.min(1,Math.sin(p1)*Math.cos(angularDistance)+Math.cos(p1)*Math.sin(angularDistance)*Math.cos(course))));
+ const l2=l1+Math.atan2(Math.sin(course)*Math.sin(angularDistance)*Math.cos(p1),Math.cos(angularDistance)-Math.sin(p1)*Math.sin(p2));
+ return [p2/r,((l2/r+540)%360)-180];
+}
+function calculateDriftIllustration({start,hours,windKn,windFrom,currentKn,currentTo,windagePercent}){
+ if(!Array.isArray(start)||start.length!==2||!start.every(driftValidNumber)||
+ Math.abs(start[0])>90||Math.abs(start[1])>180)throw Error('Invalid starting coordinate');
+ if(!driftValidNumber(hours)||hours<.5||hours>12||Math.abs(hours*2-Math.round(hours*2))>1e-9)
+  throw Error('Choose 0.5–12 hours, in steps of 30 minutes.');
+ if(!driftValidNumber(windagePercent)||windagePercent<0||windagePercent>6||
+ Math.abs(windagePercent*2-Math.round(windagePercent*2))>1e-9)
+  throw Error('Wind effect must be 0–6% in steps of 0.5%.');
+ if(!driftValidNumber(windKn)||!driftValidNumber(currentKn)||windKn<0||currentKn<0)
+  throw Error('Both wind and ocean-current forecasts are required. No missing velocity is treated as zero.');
+ if((windKn>0&&!driftValidNumber(windFrom))||(currentKn>0&&!driftValidNumber(currentTo)))
+  throw Error('A forecast wind/current direction is unavailable.');
+ if(driftValidNumber(windFrom)&&(windFrom<0||windFrom>360))throw Error('Wind direction must be 0–360°.');
+ if(driftValidNumber(currentTo)&&(currentTo<0||currentTo>360))throw Error('Current direction must be 0–360°.');
+ const windTo=driftNormalizeDegrees((windFrom??0)+180), currentHeading=driftNormalizeDegrees(currentTo??0);
+ const windageKn=windKn*windagePercent/100;
+ const currentNM=currentKn*hours,leewayNM=windageKn*hours;
+ const r=Math.PI/180;
+ const east=currentNM*Math.sin(currentHeading*r)+leewayNM*Math.sin(windTo*r);
+ const north=currentNM*Math.cos(currentHeading*r)+leewayNM*Math.cos(windTo*r);
+ const totalNM=Math.hypot(east,north);
+ const totalHeading=totalNM>1e-10?driftNormalizeDegrees(Math.atan2(east,north)/r):null;
+ const currentEnd=driftDestination(start,currentHeading,currentNM);
+ const leewayEnd=driftDestination(start,windTo,leewayNM);
+ const datum=totalNM>1e-10?driftDestination(start,totalHeading,totalNM):start.slice();
+ return {start:start.slice(),hours,windKn,windFrom:windFrom??0,windTo,currentKn,currentTo:currentHeading,
+   windagePercent,leewayKn:windageKn,currentNM,leewayNM,totalNM,totalKn:totalNM/hours,totalHeading,
+   currentEnd,leewayEnd,datum,steps:Math.round(hours*2)};
+}
+function driftSnapshotFor(state){
+ if(!state?.forecast)throw Error('Load weather data before calculating drift.');
+ const wind=state.forecast.wind?.hourly,marine=state.forecast.marine?.hourly;
+ const wi=wind?.time?.indexOf(state.hour)??-1;
+ const mi=marine?.time?.indexOf(state.hour)??-1;
+ if(wi<0||mi<0)throw Error('Both wind and ocean current must be available for the selected UTC forecast hour.');
+ const speed=wind?.wind_speed_10m?.[wi],direction=wind?.wind_direction_10m?.[wi];
+ const current=miniCurrentKn(marine?.ocean_current_velocity?.[mi],
+  state.forecast.marine?.hourly_units?.ocean_current_velocity||'km/h');
+ const currentDir=marine?.ocean_current_direction?.[mi];
+ if(speed===null||speed===undefined||current===null||current===undefined)
+  throw Error('Wind and ocean-current speeds are required; missing values are not zero.');
+ return calculateDriftIllustration({
+  start:[state.latitude,state.longitude],hours:state.driftHours,
+  windKn:Number(speed),windFrom:direction==null?null:Number(direction),
+  currentKn:current,currentTo:currentDir==null?null:Number(currentDir),
+  windagePercent:state.driftPercent
+ });
+}
+function clearDriftOverlay(){
+ if(!driftOverlay)return;
+ if(driftOverlay.layer&&map.hasLayer(driftOverlay.layer))map.removeLayer(driftOverlay.layer);
+ driftOverlay=null;
+ const badge=$('driftOverlayBadge');if(badge)badge.hidden=true;
+ if(miniWeatherState)miniWeatherState.driftPlotted=false;
+}
+function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false){
+ const distance=map.distance(start,end)/1852;
+ if(distance<1e-8)return;
+ L.polyline([start,end],{
+  color,weight:width,opacity:.94,
+  dashArray:dashed?'5 6':undefined,interactive:false
+ }).addTo(layer);
+}
+function driftArrowHead(layer,start,end,color){
+ const p=map.latLngToLayerPoint(start),q=map.latLngToLayerPoint(end);
+ const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+ if(len<14)return;
+ const ux=dx/len,uy=dy/len,px=-uy,py=ux;
+ const length=11,halfWidth=5.2;
+ const left=L.point(q.x-ux*length+px*halfWidth,q.y-uy*length+py*halfWidth);
+ const right=L.point(q.x-ux*length-px*halfWidth,q.y-uy*length-py*halfWidth);
+ L.polygon([map.layerPointToLatLng(q),map.layerPointToLatLng(left),map.layerPointToLatLng(right)],{
+  stroke:false,fillColor:color,fillOpacity:.98,interactive:false
+ }).addTo(layer);
+}
+function redrawDriftArrowheads(){
+ if(!driftOverlay||!map.hasLayer(driftOverlay.layer))return;
+ const overlay=driftOverlay;
+ if(overlay.arrowLayer)overlay.layer.removeLayer(overlay.arrowLayer);
+ overlay.arrowLayer=L.layerGroup().addTo(overlay.layer);
+ const p=overlay.plan;
+ driftArrowHead(overlay.arrowLayer,p.start,p.currentEnd,DRIFT_COLORS.current);
+ driftArrowHead(overlay.arrowLayer,p.currentEnd,p.datum,DRIFT_COLORS.leeway);
+ driftArrowHead(overlay.arrowLayer,p.start,p.datum,DRIFT_COLORS.total);
+}
+function drawDriftOverlay(plan,forecastTime,fit=true){
+ clearDriftOverlay();
+ const layer=L.layerGroup().addTo(map);
+ driftOverlay={layer,plan,forecastTime,arrowLayer:null};
+ driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,3.3);
+ driftArrowGeometry(layer,plan.currentEnd,plan.datum,DRIFT_COLORS.leeway,3.3);
+ driftArrowGeometry(layer,plan.start,plan.leewayEnd,DRIFT_COLORS.leeway,1.6,true);
+ driftArrowGeometry(layer,plan.start,plan.datum,DRIFT_COLORS.total,4);
+ L.circleMarker(plan.start,{radius:5,color:'#e6fdff',fillColor:'#123645',weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.currentEnd,{radius:4,color:DRIFT_COLORS.current,fillColor:DRIFT_COLORS.current,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.datum,{radius:7,color:'#f2fff6',fillColor:DRIFT_COLORS.total,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.marker(plan.datum,{opacity:0,interactive:false}).addTo(layer).bindTooltip(
+   'ILLUSTRATIVE DATUM · +'+plan.hours.toFixed(1)+'h · '+plan.totalNM.toFixed(2)+' NM',
+   {permanent:true,direction:'top',offset:[0,-12],className:'drift-datum-tip'}).openTooltip();
+ if(plan.totalNM>.02){
+  for(let i=1;i<plan.steps;i++){
+   const p=driftDestination(plan.start,plan.totalHeading,plan.totalNM*i/plan.steps);
+   L.circleMarker(p,{radius:2.7,stroke:false,fillColor:DRIFT_COLORS.total,fillOpacity:.95,interactive:false}).addTo(layer);
+   if(i%2===0&&plan.steps<=12)
+    L.marker(p,{opacity:0,interactive:false}).addTo(layer).bindTooltip('+'+(i/2)+'h',{
+     permanent:true,direction:'right',offset:[5,0],className:'drift-map-tip'
+    }).openTooltip();
+  }
+ }
+ const badge=$('driftOverlayBadge');
+ if(badge)badge.hidden=false;
+ $('driftBadgeSummary').textContent='+'+plan.hours.toFixed(1)+'h  ·  '+plan.totalNM.toFixed(2)+' NM  ·  '+(plan.totalHeading===null?'—':plan.totalHeading.toFixed(0)+'°T');
+ if(fit){
+  const bounds=L.latLngBounds([plan.start,plan.currentEnd,plan.leewayEnd,plan.datum]);
+  if(bounds.isValid()){
+   const size=map.getSize();
+   map.fitBounds(bounds,{
+    paddingTopLeft:[45,55],
+    paddingBottomRight:[Math.min(110,Math.round(size.x*.18)),55],
+    maxZoom:12
+   });
+  }
+ }
+ redrawDriftArrowheads();
+}
+map.on('zoomend',redrawDriftArrowheads);
+L.DomEvent.disableClickPropagation($('driftOverlayBadge'));
+L.DomEvent.disableScrollPropagation($('driftOverlayBadge'));
+
 function miniWeatherTile(icon,label,value,unit,direction,klass){
  return '<div class="mini-weather-stat '+klass+'"><div class="mini-label">'+icon+' '+label+'</div>'+
  '<span class="mini-value">'+value+'<small>'+unit+'</small></span>'+
