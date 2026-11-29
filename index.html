@@ -1449,6 +1449,7 @@ function updateWeatherSelectionLabel(){
   :'No weather location selected. Weather markers are temporary, not saved objects.';
 }
 function clearWeatherSelection(){
+ clearDriftOverlay();
  if(mode==='weather')toggleMode('weather');
  const popup=miniWeatherState?.popup;
  if(popup&&map.hasLayer(popup))map.closePopup(popup);
@@ -1593,12 +1594,21 @@ function driftSnapshotFor(state){
   windagePercent:state.driftPercent
  });
 }
-function clearDriftOverlay(){
- if(!driftOverlay)return;
- if(driftOverlay.layer&&map.hasLayer(driftOverlay.layer))map.removeLayer(driftOverlay.layer);
+function removeDriftLayer(){
+ if(driftOverlay?.layer&&map.hasLayer(driftOverlay.layer))map.removeLayer(driftOverlay.layer);
  driftOverlay=null;
  const badge=$('driftOverlayBadge');if(badge)badge.hidden=true;
- if(miniWeatherState)miniWeatherState.driftPlotted=false;
+}
+function clearDriftOverlay(){
+ removeDriftLayer();
+ if(miniWeatherState){
+   miniWeatherState.driftPlotted=false;
+   miniWeatherState.driftResult=null;
+   miniWeatherState.driftError=null;
+   miniSetDriftResult(miniWeatherState);
+   const action=miniWeatherState.root?.querySelector('.mini-drift-plot');
+   if(action)action.textContent='↗ SHOW DRIFT VECTORS';
+ }
 }
 function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false){
  const distance=map.distance(start,end)/1852;
@@ -1631,7 +1641,7 @@ function redrawDriftArrowheads(){
  driftArrowHead(overlay.arrowLayer,p.start,p.datum,DRIFT_COLORS.total);
 }
 function drawDriftOverlay(plan,forecastTime,fit=true){
- clearDriftOverlay();
+ removeDriftLayer();
  const layer=L.layerGroup().addTo(map);
  driftOverlay={layer,plan,forecastTime,arrowLayer:null};
  driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,3.3);
@@ -1829,6 +1839,7 @@ function miniRenderWeather(state){
 async function miniRefreshWeather(state){
  if(!state?.root?.isConnected)return;
  const token=++miniWeatherRequestId;state.token=token;
+ if(state.driftPlotted)clearDriftOverlay(); // Do not leave stale vectors during refresh.
  state.root.querySelector('.mini-weather-content').innerHTML='<div class="mini-weather-loading">Refreshing forecast…</div>';
  try{
   state.forecast=await miniLoadWeather(state.latitude,state.longitude,true);
@@ -1848,6 +1859,7 @@ function miniWeatherError(state,message){
  footer.querySelector('.mini-refresh').addEventListener('click',()=>miniRefreshWeather(state));
 }
 function openCompactWeatherAt(latlng){
+ clearDriftOverlay(); // A new selected location invalidates the old scenario.
  const latitude=latlng.lat,longitude=latlng.lng;
  selected=[latitude,longitude];
  removeWeatherPin();
