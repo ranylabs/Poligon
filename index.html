@@ -1299,6 +1299,8 @@ function showMeasureMenu(event){
  $('measureMenuUndo').disabled=draft.length<1;
  $('mapMenuStartMeasure').textContent='⌁  MEASURE';
  $('mapMenuStartMeasure').title=mode==='measure'?'Add this point to the current measurement':'Start measuring from this location';
+ $('mapDriftActions').hidden=!driftOverlay;
+ if(driftOverlay)$('mapDriftVisibility').textContent=driftOverlay.visible?'◌  HIDE DRIFT':'◉  SHOW DRIFT';
  menu.style.display='block';
  const x=event.clientX-box.left,y=event.clientY-box.top;
  const maxX=Math.max(5,box.width-menu.offsetWidth-5);
@@ -1592,6 +1594,7 @@ function miniHourIndex(times,value){
    A fixed forecast snapshot is held constant for the requested half-hour horizon.
    This is not a real IAMSAR leeway coefficient, probabilistic datum or SAR plan. */
 const DRIFT_EARTH_RADIUS_NM=3440.065;
+const DRIFT_DEFAULT_WIND_EFFECT=2; // 2% of 10m wind speed is an illustrative proxy, NOT a validated IAMSAR leeway value.
 const DRIFT_COLORS={current:'#48bfe7',leeway:'#ffbd5d',total:'#63edb4'};
 let driftOverlay=null;
 function driftValidNumber(value){
@@ -1655,7 +1658,7 @@ function driftSnapshotFor(state){
   start:[state.latitude,state.longitude],hours:state.driftHours,
   windKn:Number(speed),windFrom:direction==null?null:Number(direction),
   currentKn:current,currentTo:currentDir==null?null:Number(currentDir),
-  windagePercent:state.driftPercent
+  windagePercent:DRIFT_DEFAULT_WIND_EFFECT
  });
 }
 function removeDriftLayer(){
@@ -1663,8 +1666,67 @@ function removeDriftLayer(){
  driftOverlay=null;
  const badge=$('driftOverlayBadge');if(badge)badge.hidden=true;
 }
+function syncDriftPreviewControls(){
+ const panel=$('driftWorkspace'),badge=$('driftOverlayBadge'),ctx=$('mapDriftActions');
+ if(!panel)return;
+ const overlay=driftOverlay;
+ panel.hidden=!overlay;
+ if(ctx)ctx.hidden=!overlay;
+ if(!overlay){
+  if(badge)badge.hidden=true;
+  return;
+ }
+ const p=overlay.plan;
+ if(overlay.newlyCreated){panel.open=true;overlay.newlyCreated=false}
+ $('driftSideSummary').textContent='+'+p.hours.toFixed(1)+'h · '+p.totalNM.toFixed(2)+' NM · '+
+  (p.totalHeading===null?'—':p.totalHeading.toFixed(0)+'°T');
+ $('driftSidePosition').textContent='ILLUSTRATIVE DATUM · '+ddm(p.datum[0],'lat')+' '+ddm(p.datum[1],'lon');
+ $('driftSideHours').textContent=p.hours.toFixed(1)+' h';
+ const vis=$('driftSideVisibility');
+ if(vis)vis.textContent=overlay.visible?'Hide on map':'Show on map';
+ if(badge)badge.hidden=!overlay.visible;
+ const ctxButton=$('mapDriftVisibility');
+ if(ctxButton)ctxButton.textContent=overlay.visible?'◌  HIDE DRIFT':'◉  SHOW DRIFT';
+}
+function toggleDriftVisibility(){
+ const overlay=driftOverlay;
+ if(!overlay)return;
+ overlay.visible=!overlay.visible;
+ if(overlay.visible){
+  if(!map.hasLayer(overlay.layer))map.addLayer(overlay.layer);
+  redrawDriftArrowheads();
+ }else if(map.hasLayer(overlay.layer))map.removeLayer(overlay.layer);
+ syncDriftPreviewControls();
+}
+function focusDriftPreview(){
+ if(!driftOverlay)return;
+ if(!driftOverlay.visible)toggleDriftVisibility();
+ const p=driftOverlay.plan;
+ const bounds=L.latLngBounds([p.start,p.currentEnd,p.datum]);
+ if(!bounds.isValid())return;
+ const size=map.getSize();
+ map.fitBounds(bounds,{
+  paddingTopLeft:[48,65],paddingBottomRight:[Math.min(110,Math.floor(size.x*.16)),65],
+  maxZoom:15
+ });
+ redrawDriftArrowheads();
+}
+function adjustDriftHours(delta){
+ const previous=driftOverlay;
+ if(!previous||!Number.isFinite(delta))return;
+ const p=previous.plan;
+ const hours=Math.max(.5,Math.min(12,Math.round((p.hours+delta)*2)/2));
+ if(hours===p.hours)return;
+ const updated=calculateDriftIllustration({
+  start:p.start,hours,windKn:p.windKn,windFrom:p.windFrom,
+  currentKn:p.currentKn,currentTo:p.currentTo,windagePercent:p.windagePercent
+ });
+ drawDriftOverlay(updated,previous.forecastTime,false);
+ syncDriftPreviewControls();
+}
 function clearDriftOverlay(){
  removeDriftLayer();
+ syncDriftPreviewControls();
  if(miniWeatherState){
    miniWeatherState.driftPlotted=false;
    miniWeatherState.driftResult=null;
