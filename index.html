@@ -375,6 +375,10 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .drift-workspace-content>small{display:block;color:#a3c2ce;font-size:10px;line-height:1.5}
 .drift-overlay-badge .drift-badge-head button{font-size:10px;line-height:1;width:auto;min-width:47px}
 .mini-drift-ctrl{grid-template-columns:1fr}
+.mini-drift-time-label{display:block;font-size:11px;font-weight:800;color:#a9d4e0;letter-spacing:.08em;margin:1px 0 8px}
+.mini-drift-stepper{grid-template-columns:34px minmax(0,1fr) 34px;max-width:none}
+.mini-drift-stepper small{grid-column:1 / -1;font-size:10px;color:#a2c6d2;text-align:center}
+.mini-drift-stepper button{min-width:34px;min-height:39px}
 .mini-drift-stepper{max-width:205px}
 .leaflet-tooltip.drift-vector-label{background:#102c3c;color:#e1f9ff;border:1px solid #4d91a8;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:850;box-shadow:0 3px 12px #06182385}
 .leaflet-tooltip.drift-vector-current{border-color:#48bfe7;color:#c8f1ff}
@@ -569,7 +573,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 </div><div id="driftOverlayBadge" class="drift-overlay-badge" hidden aria-live="polite">
  <div class="drift-badge-head"><span class="drift-badge-status"></span> DRIFT PREVIEW <button type="button" onclick="toggleDriftVisibility()" title="Hide drift vectors, keep estimate in sidebar">Hide</button></div>
  <div id="driftBadgeSummary" class="drift-badge-summary">No estimate displayed</div>
- <div class="drift-badge-key"><span class="drift-color current"></span> Current <span class="drift-color leeway"></span> Leeway <span class="drift-color total"></span> Total</div>
+ <div class="drift-badge-key"><span class="drift-color current"></span> Current <span class="drift-color leeway"></span> Wind effect <span class="drift-color total"></span> Total</div>
  <small>Illustration only · NOT operational SAR datum</small>
 </div><div id="measureHud"></div><div id="measureContextMenu" role="menu" aria-label="Map context actions">
  <div id="mapMenuTitle" class="menu-title">MAP ACTIONS</div>
@@ -1736,7 +1740,7 @@ function clearDriftOverlay(){
    miniWeatherState.driftError=null;
    miniSetDriftResult(miniWeatherState);
    const action=miniWeatherState.root?.querySelector('.mini-drift-plot');
-   if(action)action.textContent='↗ SHOW DRIFT VECTORS';
+   if(action)action.textContent='↗ SHOW DRIFT TRIANGLE';
  }
 }
 function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false){
@@ -1822,23 +1826,21 @@ function miniWeatherTile(icon,label,value,unit,direction,klass){
 
 function miniDriftPanelHTML(state){
  const hours=Number.isFinite(state.driftHours)?state.driftHours:2;
- const factor=Number.isFinite(state.driftPercent)?state.driftPercent:2;
  return '<div class="mini-drift">'+
- '<button type="button" class="mini-drift-toggle" aria-expanded="'+(state.driftExpanded?'true':'false')+'">↗ QUICK DRIFT ESTIMATE <span>'+(state.driftExpanded?'▴':'▾')+'</span></button>'+
- '<div class="mini-drift-body" '+(state.driftExpanded?'':'hidden')+'>'+
- '<div class="mini-drift-ctrl">'+
- '<label>DRIFT DURATION <span class="mini-drift-stepper">'+
- '<button type="button" class="drift-minus">−</button>'+
- '<input class="mini-drift-number drift-hours" type="number" min="0.5" max="12" step="0.5" value="'+hours.toFixed(1)+'" aria-label="Hours ahead">'+
- '<button type="button" class="drift-plus">+</button></span><small>hours · 30-min steps</small></label>'+
- '<label>ASSUMED LEEWAY'+
- '<input class="mini-drift-number drift-factor" type="number" min="0" max="6" step="0.5" value="'+factor.toFixed(1)+'" aria-label="Assumed wind effect percentage">'+
- '<small>% of wind speed · illustrative only</small></label></div>'+
- '<p class="mini-drift-note">Current vector + assumed downwind leeway. The selected forecast conditions remain constant for the entire interval.</p>'+
- '<button type="button" class="mini-drift-plot">↗ SHOW DRIFT VECTORS</button>'+
- '<div class="mini-drift-result" hidden></div>'+
- '<div class="mini-drift-caveat"><b>Not an operational SAR datum.</b> Windage is a user assumption, not an IAMSAR leeway table. Current is a model forecast, not verified TWC. No uncertainty, shoreline collision or changing weather is modelled.</div>'+
- '</div></div>';
+  '<button type="button" class="mini-drift-toggle" aria-expanded="'+(state.driftExpanded?'true':'false')+'">↗ QUICK DRIFT ESTIMATE <span>'+(state.driftExpanded?'▴':'▾')+'</span></button>'+
+  '<div class="mini-drift-body" '+(state.driftExpanded?'':'hidden')+'>'+
+   '<label class="mini-drift-time-label">TIME AHEAD</label>'+
+   '<div class="mini-drift-stepper">'+
+    '<button type="button" class="drift-minus" aria-label="Reduce by 30 minutes">−</button>'+
+    '<input class="mini-drift-number drift-hours" type="number" min="0.5" max="12" step="0.5" value="'+hours.toFixed(1)+'" aria-label="Hours ahead">'+
+    '<button type="button" class="drift-plus" aria-label="Increase by 30 minutes">+</button>'+
+    '<small>hours · 30-minute steps</small>'+
+   '</div>'+
+   '<p class="mini-drift-note">A simple illustration for a small floating object: forecast <b>current</b> plus a modest <b>downwind wind effect</b>. Both are held constant over the selected duration.</p>'+
+   '<button type="button" class="mini-drift-plot">↗ SHOW DRIFT TRIANGLE</button>'+
+   '<div class="mini-drift-result" hidden></div>'+
+   '<div class="mini-drift-caveat"><b>Not an operational SAR datum.</b> A fixed wind-effect approximation is applied automatically. It is not an IAMSAR object-specific coefficient. Open-Meteo currents are not validated TWC; no uncertainty or shoreline collision is modelled.</div>'+
+  '</div></div>';
 }
 function miniSetDriftResult(state){
  const box=state.root?.querySelector('.mini-drift-result');
@@ -1852,7 +1854,7 @@ function miniSetDriftResult(state){
  box.hidden=false;
  box.innerHTML='<strong>+'+p.hours.toFixed(1)+'h · '+p.totalNM.toFixed(2)+' NM · '+(p.totalHeading===null?'—':p.totalHeading.toFixed(0)+'°T')+'</strong>'+
   '<span class="drift-datum-text">Potential Datum: '+clean(ddm(p.datum[0],'lat'))+' '+clean(ddm(p.datum[1],'lon'))+'</span>'+
-  '<span class="drift-datum-text">Current '+p.currentKn.toFixed(2)+' kt · Leeway '+p.leewayKn.toFixed(2)+' kt · Result '+p.totalKn.toFixed(2)+' kt</span>'+
+  '<span class="drift-datum-text">Current '+p.currentKn.toFixed(2)+' kt · Wind effect '+p.leewayKn.toFixed(2)+' kt · Result '+p.totalKn.toFixed(2)+' kt</span>'+
   '<button type="button" class="mini-drift-copy">Copy datum</button>';
  box.querySelector('.mini-drift-copy')?.addEventListener('click',async()=>{
   const value=ddm(p.datum[0],'lat')+' '+ddm(p.datum[1],'lon');
@@ -1867,7 +1869,7 @@ function miniTryPlotDrift(state,fit){
   state.driftResult=p;state.driftError=null;state.driftPlotted=true;
   drawDriftOverlay(p,state.hour,fit);miniSetDriftResult(state);
   const btn=state.root.querySelector('.mini-drift-plot');
-  if(btn)btn.textContent='↗ UPDATE DRIFT VECTORS';
+  if(btn)btn.textContent='↗ UPDATE DRIFT TRIANGLE';
  }catch(e){
   clearDriftOverlay();state.driftPlotted=false;state.driftResult=null;
   state.driftError=String(e.message||e);miniSetDriftResult(state);
@@ -1883,31 +1885,38 @@ function miniBindDriftControls(state){
   toggle.querySelector('span').textContent=state.driftExpanded?'▴':'▾';
   state.popup?.update();
  });
- const hours=root.querySelector('.drift-hours'),factor=root.querySelector('.drift-factor');
- function accept(el,kind){
-  const n=Number(el.value);
-  const valid=Number.isFinite(n)&&Math.abs(n*2-Math.round(n*2))<1e-9 &&
-    (kind==='hours'?n>=.5&&n<=12:n>=0&&n<=6);
-  if(!valid){el.setCustomValidity('Use half-hour / half-percent increments.');el.reportValidity();return}
-  el.setCustomValidity('');
-  if(kind==='hours')state.driftHours=n;else state.driftPercent=n;
-  el.value=n.toFixed(1);
+ const hours=root.querySelector('.drift-hours');
+ hours.addEventListener('change',()=>{
+  const value=Number(hours.value);
+  if(!Number.isFinite(value)||value<.5||value>12||
+    Math.abs(value*2-Math.round(value*2))>1e-9){
+   hours.setCustomValidity('Choose 0.5–12 hours in steps of 30 minutes.');
+   hours.reportValidity();return;
+  }
+  hours.setCustomValidity('');
+  state.driftHours=value;hours.value=value.toFixed(1);
   if(state.driftPlotted)miniTryPlotDrift(state,false);
- }
- hours.addEventListener('change',()=>accept(hours,'hours'));
- factor.addEventListener('change',()=>accept(factor,'factor'));
+ });
  root.querySelector('.drift-minus').addEventListener('click',()=>{
-  state.driftHours=Math.max(.5,state.driftHours-.5);hours.value=state.driftHours.toFixed(1);
+  state.driftHours=Math.max(.5,state.driftHours-.5);
+  hours.value=state.driftHours.toFixed(1);
   if(state.driftPlotted)miniTryPlotDrift(state,false);
  });
  root.querySelector('.drift-plus').addEventListener('click',()=>{
-  state.driftHours=Math.min(12,state.driftHours+.5);hours.value=state.driftHours.toFixed(1);
+  state.driftHours=Math.min(12,state.driftHours+.5);
+  hours.value=state.driftHours.toFixed(1);
   if(state.driftPlotted)miniTryPlotDrift(state,false);
  });
- root.querySelector('.mini-drift-plot').addEventListener('click',()=>miniTryPlotDrift(state,true));
+ root.querySelector('.mini-drift-plot').addEventListener('click',()=>{
+  miniTryPlotDrift(state,true);
+  if(state.driftPlotted&&state.popup&&map.hasLayer(state.popup)){
+   // Close the large weather popup so the user can see the three map arrows.
+   // Preview controls remain available in the left sidebar.
+   map.closePopup(state.popup);
+  }
+ });
  miniSetDriftResult(state);
 }
-
 function miniRenderWeather(state){
  if(!state?.root?.isConnected||!state.forecast)return;
  const {root,forecast}=state;
@@ -2013,7 +2022,7 @@ function openCompactWeatherAt(latlng){
    .setLatLng([latitude,longitude]).setContent(root);
  const token=++miniWeatherRequestId;
  const state={latitude,longitude,root,hour:miniWeatherHourUTC(),forecast:null,token,popup,
-  driftHours:2,driftPercent:2,driftExpanded:false,driftPlotted:false,driftResult:null,driftError:null};
+  driftHours:2,driftExpanded:false,driftPlotted:false,driftResult:null,driftError:null};
  popup.on('remove',()=>{
    // Remove only the marker belonging to this popup, not a newer selection.
    if(map.hasLayer(temporaryPin))map.removeLayer(temporaryPin);
