@@ -173,6 +173,41 @@ The Coordinate editor now chooses geometry **at the final save action** rather t
 
 The old geometry-type dropdown in Object settings was removed to eliminate duplicate, conflicting choices. No polygon is silently selected for 3+ coordinates.
 
+## Quick Drift Estimate — illustrative vector triangle (29 Nov 2026)
+
+The **WEATHER PICKER** popup now includes a collapsed **QUICK DRIFT ESTIMATE** section. It is a simple *constant-conditions vector illustration*, **not an IAMSAR-certified Datum calculation, not an official search plan, and not suitable for SAR decisions**.
+
+### User flow
+
+1. Right-click a point (or existing marker) on the map → **WEATHER PICKER**. Wait for 10 m wind and ocean-current forecasts from Open-Meteo.
+2. Expand **QUICK DRIFT ESTIMATE** and choose duration in **0.5-hour steps** (0.5–12 hours, default 2 hours).
+3. Review or adjust **ASSUMED LEEWAY**, a *manual percentage of 10 m wind speed* (0–6% in 0.5-point steps, starting at 2% as an explicit **illustrative assumption**, not an official default for any specific target).
+4. Click **SHOW DRIFT VECTORS**. The map plots a blue current-only arrow, an amber leeway (downwind wind-effect) arrow and a green resultant arrow forming a vector triangle from the selected position to a clearly labelled **ILLUSTRATIVE DATUM**. Green ticks show 30-minute increments. The popup shows total distance in NM, direction in °T, resulting speed in kn and estimated WGS84 position (which can be copied).
+5. Changing the duration, coefficient or selected UTC forecast hour recomputes the open preview. The temporary map overlay remains visible if the popup is closed; a separate top-right **×** action removes it. Selecting a different Weather Picker location, refreshing the model or clearing weather selection also removes the stale overlay.
+6. This preview is **not saved** to Workspace, History, project JSON or cloud.
+
+### Simplified calculation (independent scientific methodology, not copied manual text)
+
+Let `h` be hours, `C` the Open-Meteo marine model current speed (converted to knots), `θc` the current flow direction **TO**, `W` the 10 m wind speed in knots, `θw` the wind direction **FROM** and `f` the *assumed windage percentage*.
+
+- Current displacement vector `C⃗ = h × C × (sin θc, cos θc)` in NM east/north.
+- Leeway proxy `L = h × W × (f/100)` NM in the **downwind** direction `θw + 180°`.
+- Total displacement `D⃗ = C⃗ + L⃗`; magnitude and True bearing are calculated from its east/north components.
+- Start, component endpoints and illustrative Datum are placed on WGS84 latitude/longitude using a spherical great-circle direct solution (radius 3440.065 NM). Per-30-minute ticks are interpolated on the *fixed* resultant bearing and distance.
+- The selected **single hourly forecast snapshot is held constant** over the entire requested duration. No re-sampling of changing wind/current along the drifting path, tidal variation by time, object-specific leeway/divergence, uncertainty propagation, shoreline grounding checks, or Monte Carlo is performed. **The 30-minute ticks are presentation steps, not freshly computed weather.**
+- Missing current or wind values/directions cause a clear error, never an invented zero. A valid reported zero is accepted.
+
+### IAMSAR / USCG context and boundaries
+
+The relevant SAR concept is **Total Water Current (TWC) plus target-specific Leeway**, *not raw wind-speed plus current*. The Wind/Leeway component must be based on the particular search object and normally includes leeway divergence/uncertainty. USCG COMDTINST 16130.2H (July 2025) explains the TWC vector composition and quick coastal response diagram. The *forecast* ocean current provided by Open-Meteo **is not independently validated TWC**, and its composition can already include wind-driven/tidal contributions. The simplified wind percentage must **not** be construed as an IAMSAR table coefficient.
+
+Sources (for high-level methods and forecast interpretation, **not** code or copied tables):
+- [USCG Addendum to NSS/IAMSAR, COMDTINST 16130.2H, Appendix H §H.3.2 and §H.3.6](https://www.dco.uscg.mil/Portals/9/CG-5R/MassRescueOps/CGADD%20COMDINST%2016130_2H.pdf?ver=tYaRnfVEGQhBxk3HXkimww%3D%3D)
+- [Australia NATSAR Manual, February 2026, Appendix drift method overview](https://www.amsa.gov.au/sites/default/files/2026-03/NATSAR-Manual-February-2026-Appendices.pdf)
+- [Open-Meteo Marine Weather API — model units, TO current direction, coastal limitations](https://open-meteo.com/en/docs/marine-weather-api)
+
+**Operational restriction:** Do not substitute this visual projection for SAR Planner or an RCC-approved IAMSAR drift model. It cannot identify a defensible search area or guarantee where an object will be found.
+
 ## Temporary blue weather point — lifecycle fix (27 Nov 2026)
 
 The small turquoise dot formerly left offshore after closing a **WEATHER PICKER** popup was caused by `openCompactWeatherAt()` creating a Leaflet `L.circleMarker` without removing it on `popupclose`. It was **not** an object, saved route, position report, or measurement.
