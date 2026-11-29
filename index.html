@@ -385,6 +385,12 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .leaflet-tooltip.drift-vector-wind{border-color:#ffbd5d;color:#ffe3b8}
 .leaflet-tooltip.drift-vector-total{border-color:#63edb4;color:#c7ffe7;background:#103b32}
 .leaflet-tooltip.drift-start-label{background:#133447;color:#eaf6fd;border:1px solid #80c8d9;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:800}
+
+/* Keep the compact estimate responsive and prevent orphaned horizontal scrolling. */
+.mini-drift,.mini-drift-body{max-width:100%;overflow-x:hidden}
+.mini-drift-stepper{max-width:100%;width:100%;min-width:0}
+.mini-drift-stepper .mini-drift-number{min-width:0;width:100%;box-sizing:border-box}
+.mini-drift-body>.mini-drift-note{overflow-wrap:anywhere}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1721,6 +1727,7 @@ function focusDriftPreview(){
 function adjustDriftHours(delta){
  const previous=driftOverlay;
  if(!previous||!Number.isFinite(delta))return;
+ const wasVisible=previous.visible;
  const p=previous.plan;
  const hours=Math.max(.5,Math.min(12,Math.round((p.hours+delta)*2)/2));
  if(hours===p.hours)return;
@@ -1729,6 +1736,7 @@ function adjustDriftHours(delta){
   currentKn:p.currentKn,currentTo:p.currentTo,windagePercent:p.windagePercent
  });
  drawDriftOverlay(updated,previous.forecastTime,false);
+ if(!wasVisible)toggleDriftVisibility();
  syncDriftPreviewControls();
 }
 function clearDriftOverlay(){
