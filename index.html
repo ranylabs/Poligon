@@ -337,6 +337,15 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .leaflet-tooltip.drift-map-tip{background:#102d3d;color:#f2f9fd;border:1px solid #428ca0;border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:800;box-shadow:0 2px 11px #0b1a2799}
 .leaflet-tooltip.drift-datum-tip{background:#174b3c;color:#d2fff1;border:1px solid #6cf6b9;font-size:11px;font-weight:800;padding:5px 8px;border-radius:7px}
 @media(max-width:750px){.drift-overlay-badge{top:66px;right:7px;width:185px;font-size:10px}.mini-drift-ctrl{gap:5px}.mini-drift-body{padding:9px}.mini-drift-ctrl .mini-drift-number{font-size:12px}}
+
+.mini-drift-stepper{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;gap:3px;align-items:center}
+.mini-drift-stepper input{min-width:0;text-align:center;padding:6px 2px!important}
+.mini-drift-stepper button{padding:2px!important;min-width:26px;min-height:34px;font-size:15px!important}
+.mini-drift-ctrl label small{color:#88aebb;font-size:9px;line-height:1.35;font-weight:500}
+.mini-drift-body{max-height:min(380px,48vh);overflow-y:auto;scrollbar-color:#3e8191 #102a3a}
+.mini-drift-result{padding:8px 9px;background:#123947;border:1px solid #386577;border-radius:7px}
+.mini-drift-result .mini-drift-copy{min-height:27px;font-size:10px!important;padding:4px 8px!important;margin-top:5px}
+.mini-drift-result .mini-weather-error{display:block;padding:5px 0;font-size:11px}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1670,6 +1679,95 @@ function miniWeatherTile(icon,label,value,unit,direction,klass){
  '<span class="mini-value">'+value+'<small>'+unit+'</small></span>'+
  '<span class="mini-direction">'+direction+'</span></div>';
 }
+
+function miniDriftPanelHTML(state){
+ const hours=Number.isFinite(state.driftHours)?state.driftHours:2;
+ const factor=Number.isFinite(state.driftPercent)?state.driftPercent:2;
+ return '<div class="mini-drift">'+
+ '<button type="button" class="mini-drift-toggle" aria-expanded="'+(state.driftExpanded?'true':'false')+'">↗ QUICK DRIFT ESTIMATE <span>'+(state.driftExpanded?'▴':'▾')+'</span></button>'+
+ '<div class="mini-drift-body" '+(state.driftExpanded?'':'hidden')+'>'+
+ '<div class="mini-drift-ctrl">'+
+ '<label>DRIFT DURATION <span class="mini-drift-stepper">'+
+ '<button type="button" class="drift-minus">−</button>'+
+ '<input class="mini-drift-number drift-hours" type="number" min="0.5" max="12" step="0.5" value="'+hours.toFixed(1)+'" aria-label="Hours ahead">'+
+ '<button type="button" class="drift-plus">+</button></span><small>hours · 30-min steps</small></label>'+
+ '<label>ASSUMED LEEWAY'+
+ '<input class="mini-drift-number drift-factor" type="number" min="0" max="6" step="0.5" value="'+factor.toFixed(1)+'" aria-label="Assumed wind effect percentage">'+
+ '<small>% of wind speed · illustrative only</small></label></div>'+
+ '<p class="mini-drift-note">Current vector + assumed downwind leeway. The selected forecast conditions remain constant for the entire interval.</p>'+
+ '<button type="button" class="mini-drift-plot">↗ SHOW DRIFT VECTORS</button>'+
+ '<div class="mini-drift-result" hidden></div>'+
+ '<div class="mini-drift-caveat"><b>Not an operational SAR datum.</b> Windage is a user assumption, not an IAMSAR leeway table. Current is a model forecast, not verified TWC. No uncertainty, shoreline collision or changing weather is modelled.</div>'+
+ '</div></div>';
+}
+function miniSetDriftResult(state){
+ const box=state.root?.querySelector('.mini-drift-result');
+ if(!box)return;
+ if(state.driftError){
+  box.hidden=false;box.innerHTML='<div class="mini-weather-error">'+clean(state.driftError)+'</div>';
+  return;
+ }
+ const p=state.driftResult;
+ if(!p||!state.driftPlotted){box.hidden=true;box.textContent='';return}
+ box.hidden=false;
+ box.innerHTML='<strong>+'+p.hours.toFixed(1)+'h · '+p.totalNM.toFixed(2)+' NM · '+(p.totalHeading===null?'—':p.totalHeading.toFixed(0)+'°T')+'</strong>'+
+  '<span class="drift-datum-text">Potential Datum: '+clean(ddm(p.datum[0],'lat'))+' '+clean(ddm(p.datum[1],'lon'))+'</span>'+
+  '<span class="drift-datum-text">Current '+p.currentKn.toFixed(2)+' kt · Leeway '+p.leewayKn.toFixed(2)+' kt · Result '+p.totalKn.toFixed(2)+' kt</span>'+
+  '<button type="button" class="mini-drift-copy">Copy datum</button>';
+ box.querySelector('.mini-drift-copy')?.addEventListener('click',async()=>{
+  const value=ddm(p.datum[0],'lat')+' '+ddm(p.datum[1],'lon');
+  try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(value)}
+  catch(e){window.prompt('Copy illustrative datum',value)}
+ });
+}
+function miniTryPlotDrift(state,fit){
+ if(!state?.root?.isConnected)return;
+ try{
+  const p=driftSnapshotFor(state);
+  state.driftResult=p;state.driftError=null;state.driftPlotted=true;
+  drawDriftOverlay(p,state.hour,fit);miniSetDriftResult(state);
+  const btn=state.root.querySelector('.mini-drift-plot');
+  if(btn)btn.textContent='↗ UPDATE DRIFT VECTORS';
+ }catch(e){
+  clearDriftOverlay();state.driftPlotted=false;state.driftResult=null;
+  state.driftError=String(e.message||e);miniSetDriftResult(state);
+ }
+}
+function miniBindDriftControls(state){
+ const root=state.root,toggle=root.querySelector('.mini-drift-toggle');
+ if(!toggle)return;
+ toggle.addEventListener('click',()=>{
+  state.driftExpanded=!state.driftExpanded;
+  root.querySelector('.mini-drift-body').hidden=!state.driftExpanded;
+  toggle.setAttribute('aria-expanded',state.driftExpanded?'true':'false');
+  toggle.querySelector('span').textContent=state.driftExpanded?'▴':'▾';
+  state.popup?.update();
+ });
+ const hours=root.querySelector('.drift-hours'),factor=root.querySelector('.drift-factor');
+ function accept(el,kind){
+  const n=Number(el.value);
+  const valid=Number.isFinite(n)&&Math.abs(n*2-Math.round(n*2))<1e-9 &&
+    (kind==='hours'?n>=.5&&n<=12:n>=0&&n<=6);
+  if(!valid){el.setCustomValidity('Use half-hour / half-percent increments.');el.reportValidity();return}
+  el.setCustomValidity('');
+  if(kind==='hours')state.driftHours=n;else state.driftPercent=n;
+  el.value=n.toFixed(1);
+  if(state.driftPlotted)miniTryPlotDrift(state,false);
+ }
+ hours.addEventListener('change',()=>accept(hours,'hours'));
+ factor.addEventListener('change',()=>accept(factor,'factor'));
+ root.querySelector('.drift-minus').addEventListener('click',()=>{
+  state.driftHours=Math.max(.5,state.driftHours-.5);hours.value=state.driftHours.toFixed(1);
+  if(state.driftPlotted)miniTryPlotDrift(state,false);
+ });
+ root.querySelector('.drift-plus').addEventListener('click',()=>{
+  state.driftHours=Math.min(12,state.driftHours+.5);hours.value=state.driftHours.toFixed(1);
+  if(state.driftPlotted)miniTryPlotDrift(state,false);
+ });
+ root.querySelector('.mini-drift-plot').addEventListener('click',()=>miniTryPlotDrift(state,true));
+ miniSetDriftResult(state);
+}
+
 function miniRenderWeather(state){
  if(!state?.root?.isConnected||!state.forecast)return;
  const {root,forecast}=state;
@@ -1706,6 +1804,9 @@ function miniRenderWeather(state){
   '<div class="mini-weather-secondary">Wind gusts <b>'+gustInfo+'</b> &nbsp; · &nbsp; Wave period <b>'+periodInfo+'</b></div>'+
   warnings+
   '<div class="mini-weather-info">Model forecast, not observed conditions. Coastal current accuracy is limited; do not use for navigation.</div>';
+ root.querySelector('.mini-weather-content').innerHTML+=miniDriftPanelHTML(state);
+ miniBindDriftControls(state);
+ if(state.driftPlotted)miniTryPlotDrift(state,false);
  const footer=root.querySelector('.mini-weather-foot');
  footer.innerHTML='<span class="mini-source">Open-Meteo · Weather + Marine</span><div>'+
   '<button type="button" class="mini-refresh" title="Refresh forecast">↻</button>'+
@@ -1769,7 +1870,8 @@ function openCompactWeatherAt(latlng){
  const popup=L.popup({className:'poligon-weather-popup',maxWidth:355,minWidth:300,autoPan:true,autoPanPadding:L.point(28,35),offset:L.point(0,-6)})
    .setLatLng([latitude,longitude]).setContent(root);
  const token=++miniWeatherRequestId;
- const state={latitude,longitude,root,hour:miniWeatherHourUTC(),forecast:null,token,popup};
+ const state={latitude,longitude,root,hour:miniWeatherHourUTC(),forecast:null,token,popup,
+  driftHours:2,driftPercent:2,driftExpanded:false,driftPlotted:false,driftResult:null,driftError:null};
  popup.on('remove',()=>{
    // Remove only the marker belonging to this popup, not a newer selection.
    if(map.hasLayer(temporaryPin))map.removeLayer(temporaryPin);
