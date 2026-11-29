@@ -346,6 +346,38 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .mini-drift-result{padding:8px 9px;background:#123947;border:1px solid #386577;border-radius:7px}
 .mini-drift-result .mini-drift-copy{min-height:27px;font-size:10px!important;padding:4px 8px!important;margin-top:5px}
 .mini-drift-result .mini-weather-error{display:block;padding:5px 0;font-size:11px}
+
+/* Drift Preview: map overlay is independently controllable after the weather popup closes. */
+.drift-workspace[hidden]{display:none!important}
+.drift-workspace{border:1px solid #427c87;background:linear-gradient(155deg,#122f3e,#102633)}
+.drift-workspace-trigger{background:#194758}
+.drift-workspace-trigger:hover{background:#235366}
+.drift-workspace-heading{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.08em;font-weight:850;color:#c0f1ec;flex:1}
+.drift-workspace-glyph{font-size:21px;color:#6ee0b7}
+.drift-workspace-content{padding:13px}
+.drift-illustration-caption{font-size:11px;font-weight:650;color:#e5c89b;line-height:1.55}
+.drift-side-summary{font-size:19px;font-weight:850;color:#dbfff0;margin:10px 0 3px}
+.drift-side-coordinates{font:11px/1.5 ui-monospace,Consolas,monospace;color:#c4dee9;overflow-wrap:anywhere}
+.drift-legend{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0;font-size:9.5px;color:#c1dbe6;font-weight:750}
+.drift-legend span{display:inline-flex;align-items:center;gap:4px}
+.drift-legend i{display:inline-block;width:16px;height:3px;border-radius:3px}
+.drift-legend i.current{background:#48bfe7}.drift-legend i.wind{background:#ffbd5d}.drift-legend i.total{background:#63edb4}
+.drift-side-duration{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #31596a;padding:9px 0;color:#c6e0eb}
+.drift-side-duration b{font-size:11px;letter-spacing:.08em}
+.drift-side-stepper{display:flex;align-items:center;gap:9px;font-weight:750}
+.drift-side-stepper button{width:30px;height:30px;border:1px solid #44798a;color:#e5f8ff;background:#245266;cursor:pointer;border-radius:6px;font-size:17px}
+.drift-side-stepper button:hover{background:#2e6d80}
+.drift-side-controls{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 10px}
+.drift-side-controls button{background:#21536a;color:#e0f2fb;border:1px solid #437f92;border-radius:7px;font-size:12px;font-weight:750;padding:9px;cursor:pointer}
+.drift-side-controls button:hover{background:#336c81}
+.drift-side-controls .drift-remove-action{background:#573840;border-color:#8a5963;color:#ffd8df}
+.drift-side-controls .drift-remove-action:hover{background:#704750}
+.drift-workspace-content>small{display:block;color:#a3c2ce;font-size:10px;line-height:1.5}
+.drift-overlay-badge .drift-badge-head button{font-size:10px;line-height:1;width:auto;min-width:47px}
+.mini-drift-ctrl{grid-template-columns:1fr}
+.mini-drift-stepper{max-width:205px}
+.leaflet-tooltip.drift-vector-label{background:#102c3c;color:#e1f9ff;border:1px solid #4d91a8;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:850;box-shadow:0 3px 12px #06182385}
+.leaflet-tooltip.drift-start-label{background:#133447;color:#eaf6fd;border:1px solid #80c8d9;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:800}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -391,6 +423,33 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
    <div id="historyMeasures" class="history-items" aria-label="Archived measurements"></div>
   </div>
   <p class="history-footnote">History is saved locally in this browser, not in the cloud. Export Project JSON periodically to make a backup.</p>
+ </div>
+</details>
+<details id="driftWorkspace" class="history-panel drift-workspace" hidden>
+ <summary class="accordion-trigger drift-workspace-trigger">
+  <span class="drift-workspace-heading"><span class="drift-workspace-glyph">↗</span> DRIFT PREVIEW</span>
+  <span class="accordion-chevron" aria-hidden="true"></span>
+ </summary>
+ <div class="accordion-content drift-workspace-content">
+  <div class="drift-illustration-caption">Illustrative drift — not an operational SAR datum</div>
+  <div id="driftSideSummary" class="drift-side-summary">No drift estimate</div>
+  <div id="driftSidePosition" class="drift-side-coordinates"></div>
+  <div class="drift-legend">
+    <span><i class="drift-line current"></i> CURRENT</span>
+    <span><i class="drift-line wind"></i> WIND EFFECT</span>
+    <span><i class="drift-line total"></i> START → DATUM</span>
+  </div>
+  <div class="drift-side-duration"><b>TIME AHEAD</b><div class="drift-side-stepper">
+   <button type="button" onclick="adjustDriftHours(-0.5)" aria-label="Reduce duration by 30 minutes">−</button>
+   <span id="driftSideHours">2.0 h</span>
+   <button type="button" onclick="adjustDriftHours(0.5)" aria-label="Increase duration by 30 minutes">+</button>
+  </div></div>
+  <div class="drift-side-controls">
+   <button type="button" id="driftSideVisibility" onclick="toggleDriftVisibility()">Hide on map</button>
+   <button type="button" onclick="focusDriftPreview()">Focus</button>
+   <button type="button" class="drift-remove-action" onclick="clearDriftOverlay()">Delete</button>
+  </div>
+  <small>Local map illustration only. No project or history entry is created.</small>
  </div>
 </details>
 <div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click anywhere on the map for Measure, Add Point, Weather or Copy Coordinates.</span></div><details class="accordion-tool tool-panel" id="panel-object">
@@ -505,7 +564,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <button type="button" onclick="cancelMeasurementEdit()" class="edit-measure-cancel">Cancel</button>
  </div>
 </div><div id="driftOverlayBadge" class="drift-overlay-badge" hidden aria-live="polite">
- <div class="drift-badge-head"><span class="drift-badge-status"></span> DRIFT PREVIEW <button type="button" onclick="clearDriftOverlay()" title="Remove drift vectors from map">×</button></div>
+ <div class="drift-badge-head"><span class="drift-badge-status"></span> DRIFT PREVIEW <button type="button" onclick="toggleDriftVisibility()" title="Hide drift vectors, keep estimate in sidebar">Hide</button></div>
  <div id="driftBadgeSummary" class="drift-badge-summary">No estimate displayed</div>
  <div class="drift-badge-key"><span class="drift-color current"></span> Current <span class="drift-color leeway"></span> Leeway <span class="drift-color total"></span> Total</div>
  <small>Illustration only · NOT operational SAR datum</small>
@@ -518,6 +577,11 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
  <button type="button" onclick="copyContextCoordinates()">⧉ &nbsp;COPY COORDINATES</button>
  <button type="button" onclick="addContextPointToEditor()">⊕ &nbsp;ADD COORDINATES</button>
  <button type="button" class="context-weather-action" onclick="weatherFromContext()">≋ &nbsp;WEATHER PICKER</button>
+ <div id="mapDriftActions" hidden>
+  <div class="context-section-title">DRIFT PREVIEW</div>
+  <button id="mapDriftVisibility" type="button" onclick="toggleDriftVisibility()">◌ &nbsp;HIDE DRIFT</button>
+  <button type="button" class="danger" onclick="clearDriftOverlay()">× &nbsp;DELETE DRIFT</button>
+ </div>
  <div id="measureMenuSection" hidden>
   <div class="context-section-title">CURRENT MEASUREMENT</div>
   <button id="measureMenuFinish" type="button" onclick="finishMeasure()">✓ &nbsp;Finish &amp; save</button>
