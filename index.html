@@ -377,6 +377,9 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .mini-drift-ctrl{grid-template-columns:1fr}
 .mini-drift-stepper{max-width:205px}
 .leaflet-tooltip.drift-vector-label{background:#102c3c;color:#e1f9ff;border:1px solid #4d91a8;border-radius:6px;padding:5px 7px;font-size:11px;font-weight:850;box-shadow:0 3px 12px #06182385}
+.leaflet-tooltip.drift-vector-current{border-color:#48bfe7;color:#c8f1ff}
+.leaflet-tooltip.drift-vector-wind{border-color:#ffbd5d;color:#ffe3b8}
+.leaflet-tooltip.drift-vector-total{border-color:#63edb4;color:#c7ffe7;background:#103b32}
 .leaflet-tooltip.drift-start-label{background:#133447;color:#eaf6fd;border:1px solid #80c8d9;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:800}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
@@ -1747,7 +1750,7 @@ function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false){
 function driftArrowHead(layer,start,end,color){
  const p=map.latLngToLayerPoint(start),q=map.latLngToLayerPoint(end);
  const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
- if(len<14)return;
+ if(len<8)return;
  const ux=dx/len,uy=dy/len,px=-uy,py=ux;
  const length=11,halfWidth=5.2;
  const left=L.point(q.x-ux*length+px*halfWidth,q.y-uy*length+py*halfWidth);
@@ -1766,45 +1769,46 @@ function redrawDriftArrowheads(){
  driftArrowHead(overlay.arrowLayer,p.currentEnd,p.datum,DRIFT_COLORS.leeway);
  driftArrowHead(overlay.arrowLayer,p.start,p.datum,DRIFT_COLORS.total);
 }
+function driftMapLabel(layer,from,to,label,type,offset=[0,-7]){
+ const center=[(from[0]+to[0])/2,(from[1]+to[1])/2];
+ L.marker(center,{opacity:0,interactive:false}).addTo(layer)
+  .bindTooltip(label,{
+    permanent:true,direction:'top',offset,
+    className:'drift-vector-label drift-vector-'+type
+  }).openTooltip();
+}
 function drawDriftOverlay(plan,forecastTime,fit=true){
+ const old=driftOverlay,wasActive=!!old;
  removeDriftLayer();
  const layer=L.layerGroup().addTo(map);
- driftOverlay={layer,plan,forecastTime,arrowLayer:null};
- driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,3.3);
- driftArrowGeometry(layer,plan.currentEnd,plan.datum,DRIFT_COLORS.leeway,3.3);
- driftArrowGeometry(layer,plan.start,plan.leewayEnd,DRIFT_COLORS.leeway,1.6,true);
- driftArrowGeometry(layer,plan.start,plan.datum,DRIFT_COLORS.total,4);
- L.circleMarker(plan.start,{radius:5,color:'#e6fdff',fillColor:'#123645',weight:2,fillOpacity:1,interactive:false}).addTo(layer);
- L.circleMarker(plan.currentEnd,{radius:4,color:DRIFT_COLORS.current,fillColor:DRIFT_COLORS.current,fillOpacity:1,interactive:false}).addTo(layer);
- L.circleMarker(plan.datum,{radius:7,color:'#f2fff6',fillColor:DRIFT_COLORS.total,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ driftOverlay={layer,plan,forecastTime,arrowLayer:null,visible:true,newlyCreated:!wasActive};
+ // One triangle: START→CURRENT, CURRENT→DATUM (wind), START→DATUM (resultant).
+ driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,4);
+ driftArrowGeometry(layer,plan.currentEnd,plan.datum,DRIFT_COLORS.leeway,4);
+ driftArrowGeometry(layer,plan.start,plan.datum,DRIFT_COLORS.total,3.5,true);
+ L.circleMarker(plan.start,{radius:6,color:'#fff',fillColor:'#123c50',weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.currentEnd,{radius:5,color:'#fff',fillColor:DRIFT_COLORS.current,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.datum,{radius:8,color:'#f2fff6',fillColor:DRIFT_COLORS.total,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.marker(plan.start,{opacity:0,interactive:false}).addTo(layer).bindTooltip(
+  'START / LKP',{permanent:true,direction:'bottom',offset:[0,9],className:'drift-start-label'}).openTooltip();
  L.marker(plan.datum,{opacity:0,interactive:false}).addTo(layer).bindTooltip(
-   'ILLUSTRATIVE DATUM · +'+plan.hours.toFixed(1)+'h · '+plan.totalNM.toFixed(2)+' NM',
-   {permanent:true,direction:'top',offset:[0,-12],className:'drift-datum-tip'}).openTooltip();
+  'POTENTIAL DATUM · +'+plan.hours.toFixed(1)+'h',
+  {permanent:true,direction:'top',offset:[0,-15],className:'drift-datum-tip'}).openTooltip();
+ driftMapLabel(layer,plan.start,plan.currentEnd,'CURRENT · '+plan.currentNM.toFixed(2)+' NM','current',[0,-7]);
+ driftMapLabel(layer,plan.currentEnd,plan.datum,'WIND EFFECT · '+plan.leewayNM.toFixed(2)+' NM','wind',[0,-9]);
+ driftMapLabel(layer,plan.start,plan.datum,'START → DATUM · '+plan.totalNM.toFixed(2)+' NM','total',[0,15]);
+ // Half-hour ticks are positions along a constant resultant, not new weather samples.
  if(plan.totalNM>.02){
   for(let i=1;i<plan.steps;i++){
    const p=driftDestination(plan.start,plan.totalHeading,plan.totalNM*i/plan.steps);
-   L.circleMarker(p,{radius:2.7,stroke:false,fillColor:DRIFT_COLORS.total,fillOpacity:.95,interactive:false}).addTo(layer);
-   if(i%2===0&&plan.steps<=12)
-    L.marker(p,{opacity:0,interactive:false}).addTo(layer).bindTooltip('+'+(i/2)+'h',{
-     permanent:true,direction:'right',offset:[5,0],className:'drift-map-tip'
-    }).openTooltip();
+   L.circleMarker(p,{radius:2.8,stroke:false,fillColor:DRIFT_COLORS.total,fillOpacity:.98,interactive:false}).addTo(layer);
   }
  }
- const badge=$('driftOverlayBadge');
- if(badge)badge.hidden=false;
- $('driftBadgeSummary').textContent='+'+plan.hours.toFixed(1)+'h  ·  '+plan.totalNM.toFixed(2)+' NM  ·  '+(plan.totalHeading===null?'—':plan.totalHeading.toFixed(0)+'°T');
- if(fit){
-  const bounds=L.latLngBounds([plan.start,plan.currentEnd,plan.leewayEnd,plan.datum]);
-  if(bounds.isValid()){
-   const size=map.getSize();
-   map.fitBounds(bounds,{
-    paddingTopLeft:[45,55],
-    paddingBottomRight:[Math.min(110,Math.round(size.x*.18)),55],
-    maxZoom:12
-   });
-  }
- }
- redrawDriftArrowheads();
+ $('driftBadgeSummary').textContent='+'+plan.hours.toFixed(1)+'h · '+plan.totalNM.toFixed(2)+' NM · '+
+  (plan.totalHeading===null?'—':plan.totalHeading.toFixed(0)+'°T');
+ syncDriftPreviewControls();
+ if(fit)focusDriftPreview();
+ else redrawDriftArrowheads();
 }
 map.on('zoomend',redrawDriftArrowheads);
 L.DomEvent.disableClickPropagation($('driftOverlayBadge'));
