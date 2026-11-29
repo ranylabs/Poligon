@@ -1690,7 +1690,11 @@ function syncDriftPreviewControls(){
   return;
  }
  const p=overlay.plan;
- if(overlay.newlyCreated){panel.open=true;overlay.newlyCreated=false}
+ if(overlay.newlyCreated){
+  panel.open=true;
+  overlay.newlyCreated=false;
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
  $('driftSideSummary').textContent='+'+p.hours.toFixed(1)+'h · '+p.totalNM.toFixed(2)+' NM · '+
   (p.totalHeading===null?'—':p.totalHeading.toFixed(0)+'°T');
  $('driftSidePosition').textContent='ILLUSTRATIVE DATUM · '+ddm(p.datum[0],'lat')+' '+ddm(p.datum[1],'lon');
