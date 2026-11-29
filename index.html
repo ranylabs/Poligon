@@ -391,6 +391,15 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .mini-drift-stepper{max-width:100%;width:100%;min-width:0}
 .mini-drift-stepper .mini-drift-number{min-width:0;width:100%;box-sizing:border-box}
 .mini-drift-body>.mini-drift-note{overflow-wrap:anywhere}
+
+.drift-schematic-wrap{margin:12px 0 9px;padding:8px 8px 6px;background:linear-gradient(135deg,#0e2a39,#102b3b);border:1px solid #365f71;border-radius:9px}
+.drift-schematic{width:100%;height:auto;max-height:156px;display:block;overflow:visible}
+.drift-schematic text{font:800 11px ui-sans-serif,system-ui,Arial,sans-serif}
+.drift-schematic .drift-fig-point{fill:#e3f3fb;font-size:10px}
+.drift-schematic .drift-fig-current{fill:#7edbff}
+.drift-schematic .drift-fig-wind{fill:#ffd18d}
+.drift-schematic .drift-fig-total{fill:#9af7c9;font-size:10px}
+.drift-fig-disclaimer{text-align:center;color:#a9c3d0;font-size:9px;line-height:1.4;margin-top:-3px}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -447,6 +456,27 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <div class="drift-illustration-caption">Illustrative drift — not an operational SAR datum</div>
   <div id="driftSideSummary" class="drift-side-summary">No drift estimate</div>
   <div id="driftSidePosition" class="drift-side-coordinates"></div>
+  <div class="drift-schematic-wrap">
+   <svg class="drift-schematic" viewBox="0 0 330 166" role="img" aria-label="Conceptual current plus downwind effect, and resultant start-to-datum vector. Not to scale.">
+    <defs>
+     <marker id="driftFigBlue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#48bfe7"/></marker>
+     <marker id="driftFigAmber" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#ffbd5d"/></marker>
+     <marker id="driftFigGreen" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L9,3.5 L0,7 Z" fill="#63edb4"/></marker>
+    </defs>
+    <line x1="25" y1="130" x2="113" y2="48" stroke="#48bfe7" stroke-width="3.5" marker-end="url(#driftFigBlue)"/>
+    <line x1="113" y1="48" x2="304" y2="91" stroke="#ffbd5d" stroke-width="3.5" marker-end="url(#driftFigAmber)"/>
+    <line x1="25" y1="130" x2="304" y2="91" stroke="#63edb4" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#driftFigGreen)"/>
+    <circle cx="25" cy="130" r="5" fill="#122f43" stroke="#edfaff" stroke-width="2"/>
+    <circle cx="113" cy="48" r="5" fill="#48bfe7" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="304" cy="91" r="6" fill="#63edb4" stroke="#fff" stroke-width="1.5"/>
+    <text x="11" y="152" class="drift-fig-point">START</text>
+    <text x="324" y="116" class="drift-fig-point" text-anchor="end">DATUM</text>
+    <text id="driftFigCurrent" x="7" y="62" class="drift-fig-current">CURRENT</text>
+    <text id="driftFigWind" x="166" y="53" class="drift-fig-wind">WIND EFFECT</text>
+    <text id="driftFigTotal" x="135" y="151" text-anchor="middle" class="drift-fig-total">START → DATUM</text>
+   </svg>
+   <div class="drift-fig-disclaimer">VECTOR SCHEMATIC — NOT TO SCALE. The map uses geographic directions.</div>
+  </div>
   <div class="drift-legend">
     <span><i class="drift-line current"></i> CURRENT</span>
     <span><i class="drift-line wind"></i> WIND EFFECT</span>
@@ -1699,6 +1729,9 @@ function syncDriftPreviewControls(){
   (p.totalHeading===null?'—':p.totalHeading.toFixed(0)+'°T');
  $('driftSidePosition').textContent='ILLUSTRATIVE DATUM · '+ddm(p.datum[0],'lat')+' '+ddm(p.datum[1],'lon');
  $('driftSideHours').textContent=p.hours.toFixed(1)+' h';
+ $('driftFigCurrent').textContent='CURRENT '+p.currentNM.toFixed(2)+' NM';
+ $('driftFigWind').textContent='WIND '+p.leewayNM.toFixed(2)+' NM';
+ $('driftFigTotal').textContent='START → DATUM '+p.totalNM.toFixed(2)+' NM';
  const vis=$('driftSideVisibility');
  if(vis)vis.textContent=overlay.visible?'Hide on map':'Show on map';
  if(badge)badge.hidden=!overlay.visible;
