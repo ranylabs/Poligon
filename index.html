@@ -302,6 +302,41 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 
 .weather-selected-location{font-size:11.5px;line-height:1.55;color:#a5ceda;background:#103444;border:1px solid #315d6f;border-radius:8px;padding:9px 10px;margin:8px 0 10px}
 #clearWeatherPoint:disabled{opacity:.45;cursor:not-allowed}
+
+/* Quick Drift Estimate: deliberate, non-operational vector triangle */
+.drift-overlay-badge{position:absolute;right:12px;top:72px;z-index:1000;background:#0d2b3de9;color:#dcebf3;border:1px solid #45869b;border-radius:11px;padding:10px 12px;width:223px;box-shadow:0 8px 25px #0713218a;backdrop-filter:blur(9px);font-size:11px;pointer-events:auto}
+.drift-overlay-badge[hidden]{display:none!important}
+.drift-badge-head{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:850;letter-spacing:.08em;color:#d2f5f6}
+.drift-badge-status{width:7px;height:7px;border-radius:50%;background:#70efb5;box-shadow:0 0 8px #70efb598}
+.drift-badge-head button{margin-left:auto;background:#244f64;color:#dceff8;border:1px solid #477a8c;cursor:pointer;border-radius:5px;width:23px;height:23px;font-size:17px;line-height:18px;padding:0}
+.drift-badge-head button:hover{background:#3b7086}
+.drift-badge-summary{font-size:13px;font-weight:800;margin:7px 0;color:#f0fdff}
+.drift-badge-key{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#afcede;font-size:10px;margin-bottom:6px}
+.drift-color{width:12px;height:3px;border-radius:5px;display:inline-block}
+.drift-color.current{background:#48bfe7}.drift-color.leeway{background:#ffbd5d}.drift-color.total{background:#63edb4}
+.drift-overlay-badge small{font-size:9px;color:#ebc894;line-height:1.4;display:block}
+.mini-drift{border:1px solid #38687c;border-radius:9px;margin-top:11px;overflow:hidden;background:#0c2939}
+.mini-drift-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#164254!important;color:#b4f1ee!important;border:0!important;border-radius:0!important;padding:10px 11px!important;font-size:12px!important;font-weight:850!important;letter-spacing:.03em}
+.mini-drift-toggle:hover{background:#21617a!important}
+.mini-drift-toggle span:last-child{font-size:10px;color:#a8d4e0}
+.mini-drift-body{padding:12px}
+.mini-drift-body[hidden]{display:none!important}
+.mini-drift-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-drift-ctrl label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:750;color:#9cc5d3}
+.mini-drift-ctrl .mini-drift-number{width:100%;font:700 13px ui-sans-serif,system-ui,sans-serif;color:#effbff;background:#102f40;border:1px solid #456e7f;border-radius:6px;padding:7px;min-height:34px}
+.mini-drift-ctrl input:focus{outline:2px solid #68d8ea;outline-offset:1px}
+.mini-drift-note{font-size:10px;line-height:1.55;color:#b0c7d1;margin:10px 0}
+.mini-drift-plot{display:flex;justify-content:center;align-items:center;width:100%;min-height:37px;background:linear-gradient(115deg,#57c9df,#38b18b)!important;color:#052b36!important;border:1px solid #80dbdc!important;border-radius:7px!important;font-size:12px!important;font-weight:850!important}
+.mini-drift-plot:hover{background:linear-gradient(115deg,#89e2e7,#75d5b5)!important}
+.mini-drift-plot:disabled{opacity:.45;cursor:not-allowed}
+.mini-drift-result{font-size:11px;line-height:1.6;color:#c3e4ed;margin-top:9px}
+.mini-drift-result[hidden]{display:none!important}
+.mini-drift-result strong{color:#75efb6;font-size:13px}
+.mini-drift-result .drift-datum-text{display:block;font-family:ui-monospace,Consolas,monospace;color:#eefaff;font-size:10.5px;padding-top:3px}
+.mini-drift-caveat{color:#f0d0a1;font-size:9.5px;line-height:1.5;border-top:1px solid #315467;padding-top:8px;margin-top:10px}
+.leaflet-tooltip.drift-map-tip{background:#102d3d;color:#f2f9fd;border:1px solid #428ca0;border-radius:6px;padding:4px 6px;font-size:10.5px;font-weight:800;box-shadow:0 2px 11px #0b1a2799}
+.leaflet-tooltip.drift-datum-tip{background:#174b3c;color:#d2fff1;border:1px solid #6cf6b9;font-size:11px;font-weight:800;padding:5px 8px;border-radius:7px}
+@media(max-width:750px){.drift-overlay-badge{top:66px;right:7px;width:185px;font-size:10px}.mini-drift-ctrl{gap:5px}.mini-drift-body{padding:9px}.mini-drift-ctrl .mini-drift-number{font-size:12px}}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -460,6 +495,11 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <button type="button" id="measurementSaveButton" onclick="saveMeasurementEdit()" class="edit-measure-save">Save Changes</button>
   <button type="button" onclick="cancelMeasurementEdit()" class="edit-measure-cancel">Cancel</button>
  </div>
+</div><div id="driftOverlayBadge" class="drift-overlay-badge" hidden aria-live="polite">
+ <div class="drift-badge-head"><span class="drift-badge-status"></span> DRIFT PREVIEW <button type="button" onclick="clearDriftOverlay()" title="Remove drift vectors from map">×</button></div>
+ <div id="driftBadgeSummary" class="drift-badge-summary">No estimate displayed</div>
+ <div class="drift-badge-key"><span class="drift-color current"></span> Current <span class="drift-color leeway"></span> Leeway <span class="drift-color total"></span> Total</div>
+ <small>Illustration only · NOT operational SAR datum</small>
 </div><div id="measureHud"></div><div id="measureContextMenu" role="menu" aria-label="Map context actions">
  <div id="mapMenuTitle" class="menu-title">MAP ACTIONS</div>
  <div id="mapMenuCoordinates" class="map-context-coordinates"></div>
