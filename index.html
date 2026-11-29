@@ -400,6 +400,11 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .drift-schematic .drift-fig-wind{fill:#ffd18d}
 .drift-schematic .drift-fig-total{fill:#9af7c9;font-size:10px}
 .drift-fig-disclaimer{text-align:center;color:#a9c3d0;font-size:9px;line-height:1.4;margin-top:-3px}
+
+/* Reduced map annotation density: vector values on hover; only LKP and Datum stay labelled. */
+.leaflet-tooltip.drift-hover-tooltip{background:#0c2c3ade;color:#e5f7ff;border:1px solid #5a99ac;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:750;box-shadow:0 2px 9px #08202f70}
+.leaflet-tooltip.drift-start-label{background:#123446e8;color:#d7eef7;border:1px solid #5b93a7;padding:3px 6px;font-size:10px;box-shadow:none;border-radius:5px;font-weight:750}
+.leaflet-tooltip.drift-datum-tip{background:#14513de8;color:#d5ffef;border:1px solid #58cba0;padding:4px 7px;font-size:10.5px;box-shadow:none;border-radius:6px;font-weight:800}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1788,13 +1793,18 @@ function clearDriftOverlay(){
    if(action)action.textContent='↗ SHOW DRIFT TRIANGLE';
  }
 }
-function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false){
+function driftArrowGeometry(layer,start,end,color,width=2.7,dashed=false,hoverText=''){
  const distance=map.distance(start,end)/1852;
  if(distance<1e-8)return;
- L.polyline([start,end],{
-  color,weight:width,opacity:.94,
-  dashArray:dashed?'5 6':undefined,interactive:false
+ const line=L.polyline([start,end],{
+  color,weight:width,opacity:.9,
+  dashArray:dashed?'5 6':undefined,
+  interactive:true,bubblingMouseEvents:false
  }).addTo(layer);
+ // Detailed distances appear only on pointer hover, never as large permanent map labels.
+ if(hoverText)line.bindTooltip(hoverText,{
+  permanent:false,sticky:true,direction:'top',className:'drift-hover-tooltip'
+ });
 }
 function driftArrowHead(layer,start,end,color){
  const p=map.latLngToLayerPoint(start),q=map.latLngToLayerPoint(end);
@@ -1818,39 +1828,33 @@ function redrawDriftArrowheads(){
  driftArrowHead(overlay.arrowLayer,p.currentEnd,p.datum,DRIFT_COLORS.leeway);
  driftArrowHead(overlay.arrowLayer,p.start,p.datum,DRIFT_COLORS.total);
 }
-function driftMapLabel(layer,from,to,label,type,offset=[0,-7]){
- const center=[(from[0]+to[0])/2,(from[1]+to[1])/2];
- L.marker(center,{opacity:0,interactive:false}).addTo(layer)
-  .bindTooltip(label,{
-    permanent:true,direction:'top',offset,
-    className:'drift-vector-label drift-vector-'+type
-  }).openTooltip();
-}
 function drawDriftOverlay(plan,forecastTime,fit=true){
  const old=driftOverlay,wasActive=!!old;
  removeDriftLayer();
  const layer=L.layerGroup().addTo(map);
  driftOverlay={layer,plan,forecastTime,arrowLayer:null,visible:true,newlyCreated:!wasActive};
  // One triangle: START→CURRENT, CURRENT→DATUM (wind), START→DATUM (resultant).
- driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,4);
- driftArrowGeometry(layer,plan.currentEnd,plan.datum,DRIFT_COLORS.leeway,4);
- driftArrowGeometry(layer,plan.start,plan.datum,DRIFT_COLORS.total,3.5,true);
- L.circleMarker(plan.start,{radius:6,color:'#fff',fillColor:'#123c50',weight:2,fillOpacity:1,interactive:false}).addTo(layer);
- L.circleMarker(plan.currentEnd,{radius:5,color:'#fff',fillColor:DRIFT_COLORS.current,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
- L.circleMarker(plan.datum,{radius:8,color:'#f2fff6',fillColor:DRIFT_COLORS.total,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ driftArrowGeometry(layer,plan.start,plan.currentEnd,DRIFT_COLORS.current,3.5,false,
+  'CURRENT · '+plan.currentNM.toFixed(2)+' NM');
+ driftArrowGeometry(layer,plan.currentEnd,plan.datum,DRIFT_COLORS.leeway,3.5,false,
+  'WIND EFFECT · '+plan.leewayNM.toFixed(2)+' NM');
+ driftArrowGeometry(layer,plan.start,plan.datum,DRIFT_COLORS.total,3,true,
+  'START → DATUM · '+plan.totalNM.toFixed(2)+' NM · '+(plan.totalHeading===null?'—':plan.totalHeading.toFixed(0)+'°T'));
+ L.circleMarker(plan.start,{radius:5,color:'#e4f9ff',fillColor:'#123c50',weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.currentEnd,{radius:3.5,color:DRIFT_COLORS.current,fillColor:DRIFT_COLORS.current,weight:1,fillOpacity:1,interactive:false}).addTo(layer);
+ L.circleMarker(plan.datum,{radius:6,color:'#ecfff7',fillColor:DRIFT_COLORS.total,weight:2,fillOpacity:1,interactive:false}).addTo(layer);
+ // Only two compact labels remain: all component measurements live in the sidebar or on hover.
  L.marker(plan.start,{opacity:0,interactive:false}).addTo(layer).bindTooltip(
-  'START / LKP',{permanent:true,direction:'bottom',offset:[0,9],className:'drift-start-label'}).openTooltip();
+  'LKP',{permanent:true,direction:'bottom',offset:[0,6],className:'drift-start-label'}).openTooltip();
  L.marker(plan.datum,{opacity:0,interactive:false}).addTo(layer).bindTooltip(
-  'POTENTIAL DATUM · +'+plan.hours.toFixed(1)+'h',
-  {permanent:true,direction:'top',offset:[0,-15],className:'drift-datum-tip'}).openTooltip();
- driftMapLabel(layer,plan.start,plan.currentEnd,'CURRENT · '+plan.currentNM.toFixed(2)+' NM','current',[0,-7]);
- driftMapLabel(layer,plan.currentEnd,plan.datum,'WIND EFFECT · '+plan.leewayNM.toFixed(2)+' NM','wind',[0,-9]);
- driftMapLabel(layer,plan.start,plan.datum,'START → DATUM · '+plan.totalNM.toFixed(2)+' NM','total',[0,15]);
- // Half-hour ticks are positions along a constant resultant, not new weather samples.
- if(plan.totalNM>.02){
-  for(let i=1;i<plan.steps;i++){
-   const p=driftDestination(plan.start,plan.totalHeading,plan.totalNM*i/plan.steps);
-   L.circleMarker(p,{radius:2.8,stroke:false,fillColor:DRIFT_COLORS.total,fillOpacity:.98,interactive:false}).addTo(layer);
+  'DATUM +'+plan.hours.toFixed(1)+'h',
+  {permanent:true,direction:'top',offset:[0,-11],className:'drift-datum-tip'}).openTooltip();
+ // Short vectors stay uncluttered. For long displacements show at most four subtle progress dots.
+ if(plan.totalNM>=2&&plan.totalHeading!==null){
+  const tickStep=Math.max(1,Math.ceil(plan.hours/4));
+  for(let hour=tickStep;hour<plan.hours;hour+=tickStep){
+   const p=driftDestination(plan.start,plan.totalHeading,plan.totalNM*hour/plan.hours);
+   L.circleMarker(p,{radius:2,stroke:false,fillColor:DRIFT_COLORS.total,fillOpacity:.65,interactive:false}).addTo(layer);
   }
  }
  $('driftBadgeSummary').textContent='+'+plan.hours.toFixed(1)+'h · '+plan.totalNM.toFixed(2)+' NM · '+
