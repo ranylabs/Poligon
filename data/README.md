@@ -173,6 +173,30 @@ The Coordinate editor now chooses geometry **at the final save action** rather t
 
 The old geometry-type dropdown in Object settings was removed to eliminate duplicate, conflicting choices. No polygon is silently selected for 3+ coordinates.
 
+## Polygon self-intersection guard and controlled perimeter repair (30 Nov 2026)
+
+**Problem:** Operators may paste boundary points in an arbitrary numbering order. Connecting them 1→2→3→4→1 can produce a bow-tie polygon even when the four positions describe one simple region. This is not a geodetic conversion error: the line order is incorrect.
+
+### Implemented behavior
+
+- **Plot Polygon** validates the entered WGS84 coordinates before storing geometry. It detects crossing/touching nonadjacent edges, duplicate positions, redundant closing positions and zero-area rings, including coordinates around the antimeridian.
+- If the polygon is **already simple and valid**, the original input order and original coordinate strings are preserved. No automatic reordering occurs.
+- If crossed edges are found and **every point is a vertex of the strictly convex hull** (a safe perimeter reconstruction), the Coordinate Editor displays an amber warning with crossed-edge numbers and the proposed order. The operator may explicitly select **Correct order & plot polygon**. This reorders **existing input rows** (preserving the entered coordinate precision) and creates a valid saved polygon.
+- If the polygon is **concave or otherwise ambiguous**, the editor deliberately does **not** guess the intended perimeter. The user must review the input order manually.
+- A repeated first coordinate at the end is recognized as a redundant closure and can be removed via the same explicit fix action.
+- **Plot Route** is intentionally unrestricted by polygon-intersection rules: an open route may cross itself or trace a zigzag. Its coordinate sequence is never automatically changed.
+- The existing saved polygons from older versions are **not silently rewritten**. If a saved polygon has invalid geometry, the map displays its edges with a warning dashed stroke **without a filled area or buffer**, the Workspace card shows a caution, and Edit provides access to repair.
+
+### Regression example (screenshot 30 Nov 2026)
+
+The four supplied DMS points, interpreted as `[lat,lon]`, produce an intersection between edge **1–2** and **3–4**. The simple convex hull yields perimeter **1 → 3 → 2 → 4** (or its reverse). The repair retains all four exact source positions and only changes their traversal order. It will not be applied unless the operator explicitly chooses it.
+
+### Safety and QA
+
+A self-crossing polygon cannot provide an unambiguous enclosed maritime area or reliable buffer. Avoid inventing one for RCC work. Crossed edges are tested locally in a longitude-unwrapped, latitude-adjusted plane for short regional polygons, with conservative tolerance; the automatic convex fix is disabled for large/extreme polygons or concave cases. This validation is **not a substitute for a certified maritime GIS topology engine**. For very complex polygons and geodesic/dateline/polar cases, validate externally before operational use.
+
+Automated tests included the four screenshot coordinates, valid clockwise/counterclockwise polygons, a concave valid shape, concave ambiguous crossings (no auto-repair), duplicate and closing coordinates, collinear geometry, and a 180° meridian crossing.
+
 ## Quick Drift Estimate — labelled current/wind/datum triangle (29 Nov 2026)
 
 **Purpose:** A small, explicitly **non-operational** static vector illustration from a selected Weather Picker location. It is **not** a verified maritime SAR search datum.
