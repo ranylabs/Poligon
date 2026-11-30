@@ -272,7 +272,7 @@ The popup uses the existing Leaflet map, so it stays anchored correctly while th
 - Items pinned with **Show on every visit** remain active and visible at the next opening.
 - **Archive** immediately moves an active item to History, hides it from the map and unpins it. **Restore now** activates an archived item for this session only. **Show always** restores it and pins it for future visits.
 - **Delete forever** permanently removes an item from History (with a confirmation prompt). Plain Delete on an active item also deletes it immediately with confirmation.
-- History contains separate lists for saved objects and saved measurements, plus a search box to find old names/types without loading them onto the map. It is not the same as the map basemap / coastline overlays.
+- History contains separate newest-first lists for saved objects and saved measurements, plus a search box to find old names/types without loading them onto the map. It is not the same as the map basemap / coastline overlays.
 - The active/past states are saved in the existing `poligon-v1` localStorage project, including `autoLoad`, `archived` and optional `archivedAt`. JSON export/import preserves these flags. Legacy V4/V5 Line, Polygon, Point and measurement formats are supported.
 
 ### Verified persistence across refresh (30 Nov 2026)
@@ -287,19 +287,19 @@ The Project control formerly labelled "Delete all objects" was changed to **"Arc
 
 **Simulated regression:** an unpinned newly created polygon is saved, disappears from the map on first refresh, appears archived in the persisted raw JSON, remains archived after a second refresh, and can be restored through the existing History functions. Storage quota errors and malformed legacy records are separately checked. Full browser UI verification remains outstanding.
 
-### Active Workspace size cap and reliable recovery (November 30, 2026)
+### Unlimited current Workspace and newest-first archive (30 Nov 2026)
 
-The left panel previously displayed saved cards inside a `max-height:340px` flex column. Cards could shrink, clipping their action toolbar when more objects were added. CSS now applies **`flex: 0 0 auto`** to cards, gives the lists a vertically scrollable height, and allows action buttons to wrap without clipping. The same applies to archived object and measurement lists.
+The active Workspace **no longer has a five-item limit**. Any number of objects and measurements may remain active within one session, limited only by browser storage and performance. Adding a new polygon, route, right-click marker or measurement **does not move older items into History**. Restoring many older items or importing a project likewise leaves them active instead of evicting an existing entry.
 
-An explicit **Open History** and **Restore latest** shortcut is always visible near the top of Your Workspace. The shortcut count shows the number of archived items; Restore latest activates the newest archived item, makes it visible, zooms to it and expands Workspace. The full History remains accessible for choosing a particular older object; its per-card Restore now / Show always / Delete forever controls remain available.
+**Show on every visit** remains OFF by default. An unpinned item stays active until a page refresh/reopening or a deliberate Archive action; after reopening, it is hidden on the map but remains saved in History. Pinned objects and measurements stay active across refreshes. No History entries are removed automatically. The only normal deletion mechanisms are manual Delete and Delete forever, each requiring confirmation.
 
-**Automatic archive in the active session:** at most **five non-pinned objects** and **five non-pinned measurements** remain active. When an additional non-pinned item is plotted, created via right-click, saved as a measurement, restored or imported, the **oldest active non-pinned** entry is moved into History. The item is *never deleted*. Items with **Show on every visit** checked are exempt from the limit and may exceed five. New or explicitly restored geometry receives an activation timestamp and is retained over older entries. This cap does not apply to stored history volume.
+The two History sections, **Archived Objects** and **Archived Measurements**, are now displayed **newest first**. Ordering is based on the most recent available meaningful activity timestamp (such as creation, edit, restore or explicit Archive), with the original array index as a fallback for untimestamped legacy records. Auto-archiving on refresh does not artificially reorder older entries by assigning them the same refresh timestamp.
 
-A newly plotted polygon/route/point is explicitly shown on the map, including after updating a previously hidden object. Its coordinate order is still validated for crossed polygon edges before saving. The save toast also reports when older items were auto-archived.
+History reordering occurs **only in the user interface**; saved coordinate arrays, original items and underlying indexes remain unchanged. Card actions (Restore now / Show always / Delete forever) target their original stored entry even if its display position has changed. **Restore latest** uses the same chronological ordering across both History groups. Workspace list cards stay fully sized, with scrollable action rows.
 
-On an app reload, the existing default behavior remains: non-pinned saved items move into History and are not automatically drawn; they can be returned via Open History, per-item Restore now or Restore latest. Marking **Show on every visit** prevents that relocation on subsequent app opens. No existing geometry, object names, original coordinates or `poligon-v1` storage keys are intentionally changed by this feature.
+The previous fixes remain: verified `localStorage` writes, explicit warnings on write failures, recovery exports, and protection against overwriting malformed legacy records. The locally saved `poligon-v1` data format is unchanged.
 
-**Safety / QA:** source syntax plus simulated overflow (8 objects, 7 measurements), pinning, restore recency and old-item archive scenarios are checked. Actual browser visual QA and GitHub Pages propagation are still pending.
+**QA:** Source script parsing, no duplicate DOM IDs, sorting with shared refresh timestamps, reversed legacy history order, manual archives, preservation of active items without a cap, and the persisted-refresh/History mechanism were checked. Full visual browser acceptance still remains to be performed.
 
 ### Cloud synchronization decision — postponed, NO accounts/role management
 
