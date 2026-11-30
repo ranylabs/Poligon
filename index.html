@@ -1003,11 +1003,14 @@ function plot(requestedType){try{
   quickMarker:type==='Point'&&prior?.quickMarker===true};
  const updated=editing>=0;
  if(updated)objects[editing]=obj;else objects.push(obj);
- resetEditor();
  const moved=applyActiveItemLimits();
- save();draw();zoom(p);
- notifyWorkspace((updated?'Updated ':'Saved ')+obj.name+' in Your Workspace'+
-  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
+ const persisted=save();
+ draw();zoom(p);
+ if(persisted)resetEditor();
+ notifyWorkspace(persisted?
+  (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace'+
+   (moved.length?' · '+moved.length+' older item(s) moved to History':''):
+  'NOT SAVED on this device — export Project JSON before refreshing');
  revealSavedWorkspace();
  }catch(e){alert(e.message)}
 }
@@ -1639,12 +1642,14 @@ function finishMeasure(){
   autoLoad:false,archived:false,createdAt:new Date().toISOString(),
   lastActivatedAt:new Date().toISOString()});
  const moved=applyActiveItemLimits();
- save();
+ const persisted=save();
  draw();
  toggleMode('');
- $('measureInfo').textContent='Saved measurement · '+fixedTotal.toFixed(2)+' NM';
- notifyWorkspace('Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM'+
-  (moved.length?' · '+moved.length+' older measurement(s) moved to History':''));
+ $('measureInfo').textContent=(persisted?'Saved measurement':'Measurement not saved on this device')+' · '+fixedTotal.toFixed(2)+' NM';
+ notifyWorkspace(persisted?
+  'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM'+
+   (moved.length?' · '+moved.length+' older measurement(s) moved to History':''):
+  'Measurement NOT SAVED locally — export Project JSON before refreshing');
  revealSavedWorkspace();
 }
 function cancelMeasure(){
@@ -1723,9 +1728,11 @@ function addMarkerFromContext(){
  };
  objects.push(marker);
  const moved=applyActiveItemLimits();
- save();draw();
- notifyWorkspace(name+' added to Your Workspace'+
-  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
+ const persisted=save();draw();
+ notifyWorkspace(persisted?
+  name+' added to Your Workspace'+
+   (moved.length?' · '+moved.length+' older item(s) moved to History':''):
+  'Marker visible in this tab but NOT SAVED — export Project JSON before refreshing');
  revealSavedWorkspace(false);
 }
 
