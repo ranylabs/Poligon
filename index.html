@@ -1185,7 +1185,11 @@ function openWorkspaceHistory(){
  panel.open=true;
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  const search=$('historySearch');
- if(search)search.placeholder='Search archived objects and measurements';
+ if(search){
+  search.value='';
+  search.placeholder='Search archived objects and measurements';
+  filterHistory();
+ }
 }
 function latestArchivedEntry(){
  const list=[
@@ -2470,17 +2474,56 @@ function openCompactWeatherAt(latlng){
  });
 }
 
-try{
- const data=JSON.parse(localStorage.getItem('poligon-v1')||'{}');
- objects=Array.isArray(data.objects)?normalizeProjectObjects(data.objects).map(o=>({
-   ...o,archived:o.archived===true||!o.autoLoad,visible:o.autoLoad===true&&o.archived!==true,
-   archivedAt:(o.archived===true||!o.autoLoad)?(o.archivedAt||new Date().toISOString()):o.archivedAt
- })):[]; // Not pinned = archived at the next visit, still retrievable.
- measures=Array.isArray(data.measures)?normalizeProjectMeasures(data.measures).map(m=>({
-   ...m,archived:m.archived===true||!m.autoLoad,visible:m.autoLoad===true&&m.archived!==true,
-   archivedAt:(m.archived===true||!m.autoLoad)?(m.archivedAt||new Date().toISOString()):m.archivedAt
- })):[];
-}catch(error){console.warn('Workspace restore failed',error)}
+/* On every opening: make non-pinned geometries into persistent History records.
+   One broken legacy entry must not destroy the other records or overwrite raw storage. */
+function initializeSavedWorkspace(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===null)return;
+  originalStoredProjectRaw=raw;
+  const data=JSON.parse(raw);
+  if(!data||!Array.isArray(data.objects)||!Array.isArray(data.measures))
+   throw new Error('The saved project does not contain valid objects and measurements lists');
+  const goodObjects=[],goodMeasures=[],problems=[];
+  data.objects.forEach((item,i)=>{
+   try{goodObjects.push(normalizeProjectObjects([item])[0])}
+   catch(error){problems.push('Object '+(i+1)+': '+error.message)}
+  });
+  data.measures.forEach((item,i)=>{
+   try{goodMeasures.push(normalizeProjectMeasures([item])[0])}
+   catch(error){problems.push('Measurement '+(i+1)+': '+error.message)}
+  });
+  const now=new Date().toISOString();
+  objects=goodObjects.map(o=>{
+   const archived=o.archived===true||!o.autoLoad;
+   return {...o,archived,visible:!archived,
+    archivedAt:archived?(o.archivedAt||now):o.archivedAt};
+  });
+  measures=goodMeasures.map(m=>{
+   const archived=m.archived===true||!m.autoLoad;
+   return {...m,archived,visible:!archived,
+    archivedAt:archived?(m.archivedAt||now):m.archivedAt};
+  });
+  if(problems.length){
+   storageProtectionReason=problems.length+' saved record(s) could not be read ('+
+    problems.slice(0,2).join('; ')+').';
+   console.warn('Project contains invalid records. Original retained.',problems);
+   showStorageWarning(storageProtectionReason+
+    ' Original data is protected; download a recovery copy.');
+  }else{
+   // This is the essential persistence step: no longer merely mark archived in RAM.
+   const migrated=JSON.stringify({objects,measures});
+   if(migrated!==raw)save();
+  }
+ }catch(error){
+  console.warn('Workspace restore failed; original project was not overwritten',error);
+  storageProtectionReason='Saved project could not be loaded: '+String(error.message||error)+'.';
+  showStorageWarning(storageProtectionReason+
+   ' Original data remains untouched. Use Export original data for recovery.');
+ }
+}
+initializeSavedWorkspace();
+if($('historySearch'))$('historySearch').value='';
 addPoint();draw();
 const initialVisible=[...objects.filter(o=>!o.archived&&o.visible!==false).flatMap(o=>o.points),
   ...measures.filter(m=>!m.archived&&m.visible!==false).flatMap(m=>m.points)];
