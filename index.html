@@ -644,7 +644,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
       <span class="accordion-title"><span class="tool-index">06</span><span>Project files</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="accordion-content"><button onclick="exportKML()">Export KML</button><button onclick="exportJSON()">Save JSON</button><button onclick="document.getElementById('load').click()">Load JSON</button><input type="file" id="load" accept=".json" hidden onchange="importJSON(event)"><button onclick="fitAll()">Fit all</button><button onclick="deleteAll()">Delete all objects</button><p class="muted">Auto-saved on this browser only.</p></div>
+    <div class="accordion-content"><button onclick="exportKML()">Export KML</button><button onclick="exportJSON()">Save JSON</button><button onclick="document.getElementById('load').click()">Load JSON</button><input type="file" id="load" accept=".json" hidden onchange="importJSON(event)"><button onclick="fitAll()">Fit all</button><button onclick="deleteAll()">Archive all active objects</button><p class="muted">Auto-saved on this browser only.</p></div>
   </details><details class="accordion-tool tool-panel" id="panel-regions">
     <summary class="accordion-trigger" aria-label="Expand or collapse Search & Rescue Regions">
       <span class="accordion-title"><span class="tool-index">07</span><span>Search & Rescue Regions</span></span>
@@ -1877,7 +1877,19 @@ function save(){
   return false;
  }
 }
-function deleteAll(){if(confirm('Delete all objects?')){objects=[];resetEditor();if(!save())notifyWorkspace('Not saved on this device — export a backup');draw()}}
+function deleteAll(){
+ const active=objects.filter(o=>!o.archived);
+ if(!active.length){notifyWorkspace('No active objects to archive');return}
+ if(!confirm('Move '+active.length+' active object(s) to History? All objects will remain stored.'))return;
+ const now=new Date().toISOString();
+ for(const o of active){o.archived=true;o.archivedAt=now;o.visible=false;o.autoLoad=false}
+ resetEditor();
+ const persisted=save();
+ draw();
+ notifyWorkspace(persisted?
+  active.length+' object(s) moved to History — nothing deleted':
+  'Archive not persisted — export Project JSON before refreshing');
+}
 function download(n,c,t){let u=URL.createObjectURL(new Blob([c],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportKML(){let s='<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>';for(let o of objects){let c=o.points.map(p=>p[1]+','+p[0]+',0').join(' '),g=o.type==='Point'?'<Point><coordinates>'+c+'</coordinates></Point>':o.type==='Route'?'<LineString><coordinates>'+c+'</coordinates></LineString>':'<Polygon><outerBoundaryIs><LinearRing><coordinates>'+c+' '+o.points[0][1]+','+o.points[0][0]+',0</coordinates></LinearRing></outerBoundaryIs></Polygon>';s+='<Placemark><name>'+clean(o.name)+'</name>'+g+'</Placemark>'}download('Poligon.kml',s+'</Document></kml>','application/vnd.google-earth.kml+xml')}
 function exportJSON(){download('Poligon-project.json',JSON.stringify({objects,measures},null,2),'application/json')}
@@ -1925,6 +1937,9 @@ function importJSON(e){
   if(!Array.isArray(rawObjects)||!Array.isArray(rawMeasures))throw Error('Invalid project');
   const restored=normalizeProjectObjects(rawObjects);
   const restoredMeasures=normalizeProjectMeasures(rawMeasures);
+  if((objects.length||measures.length)&&!confirm(
+    'Loading this JSON will replace the current Workspace AND History in this browser. '+
+    'Export a backup first if you wish to keep those records. Continue?'))return;
   if(measurementEdit?.dirty&&!confirm('Discard unsaved measurement edits and load this project?'))return;
   if(storageProtectionReason&&!confirm(
    'Stored browser data could not be read safely. Importing this project will replace those records. '+
