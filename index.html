@@ -1130,6 +1130,64 @@ function itemCounts(){
  historyObjects:objects.filter(isArchived).length,
  historyMeasures:measures.filter(isArchived).length};
 }
+const ACTIVE_UNPINNED_LIMIT=5;
+function activationTimestamp(entry,index){
+ const time=Date.parse(entry.lastActivatedAt||entry.createdAt||'');
+ return Number.isFinite(time)?time:0;
+}
+function archiveOverflowInCollection(collection,limit=ACTIVE_UNPINNED_LIMIT){
+ const candidates=collection.map((item,index)=>({item,index})).filter(x=>
+  !x.item.archived&&x.item.autoLoad!==true);
+ if(candidates.length<=limit)return [];
+ candidates.sort((a,b)=>activationTimestamp(a.item,a.index)-activationTimestamp(b.item,b.index)||
+  a.index-b.index);
+ const archived=[];
+ for(const candidate of candidates.slice(0,candidates.length-limit)){
+  const item=candidate.item;
+  item.archived=true;
+  item.archivedAt=new Date().toISOString();
+  item.visible=false;
+  archived.push(item);
+  if(collection===objects&&editing===candidate.index)resetEditor();
+  if(collection===measures&&measurementEdit?.index===candidate.index)cancelMeasurementEdit(false);
+ }
+ return archived;
+}
+function applyActiveItemLimits(){
+ const archivedObjects=archiveOverflowInCollection(objects);
+ const archivedMeasures=archiveOverflowInCollection(measures);
+ return [...archivedObjects,...archivedMeasures];
+}
+function openWorkspaceHistory(){
+ const panel=$('history');
+ if(!panel)return;
+ panel.open=true;
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const search=$('historySearch');
+ if(search&&objects.some(o=>o.archived)||measures.some(m=>m.archived)){
+  if(search)search.placeholder='Search archived objects and measurements';
+ }
+}
+function latestArchivedEntry(){
+ const list=[
+  ...objects.map((item,index)=>({kind:'object',index,item})),
+  ...measures.map((item,index)=>({kind:'measurement',index,item}))
+ ].filter(x=>x.item.archived);
+ list.sort((a,b)=>{
+  const time=x=>Date.parse(x.item.archivedAt||x.item.lastActivatedAt||x.item.createdAt||'');
+  const first=time(a),second=time(b);
+  return (Number.isFinite(second)?second:0)-(Number.isFinite(first)?first:0)||
+    (a.kind===b.kind?b.index-a.index:a.kind==='object'?-1:1);
+ });
+ return list[0]||null;
+}
+function restoreLatestArchived(){
+ const latest=latestArchivedEntry();
+ if(!latest){openWorkspaceHistory();return}
+ if(latest.kind==='object')restoreObject(latest.index,false);
+ else restoreMeasure(latest.index,false);
+ revealSavedWorkspace(false);
+}
 function updateWorkspaceTotals(){
  const n=itemCounts();
  $('workspaceCounter').textContent=(n.currentObjects+n.currentMeasures)+' active';
@@ -1138,6 +1196,11 @@ function updateWorkspaceTotals(){
  $('historyCounter').textContent=(n.historyObjects+n.historyMeasures)+' archived';
  $('historyObjectsCount').textContent=n.historyObjects;
  $('historyMeasuresCount').textContent=n.historyMeasures;
+ const archivedCount=n.historyObjects+n.historyMeasures;
+ const shortCount=$('workspaceArchiveShortcutCount');
+ if(shortCount)shortCount.textContent=archivedCount;
+ const restore=$('restoreLatestShortcut');
+ if(restore)restore.disabled=archivedCount===0;
  if($('mapProjectSummary'))$('mapProjectSummary').innerHTML=
   '<strong>'+n.currentObjects+'</strong> objects &nbsp;·&nbsp; <strong>'+n.currentMeasures+'</strong> measurements · <strong>'+ (n.historyObjects+n.historyMeasures) +'</strong> in history';
 }
