@@ -964,7 +964,9 @@ function draw(){
   group.clearLayers();
   objects.forEach(o=>{
     if(o.archived||!o.visible)return;
-    if(o.buffer>0&&typeof turf!=='undefined'){
+    const polygonStatus=o.type==='Polygon'?polygonGeometryDiagnostic(o.points):null;
+    const invalidPolygon=polygonStatus&&polygonStatus.kind!=='valid';
+    if(!invalidPolygon&&o.buffer>0&&typeof turf!=='undefined'){
       try{
         L.geoJSON(turf.buffer(geo(o),o.buffer,{units:'nauticalmiles',steps:48}),{
           style:{color:o.color,weight:1,dashArray:'5 4',fillOpacity:.15},
@@ -983,9 +985,13 @@ function draw(){
        }):L.circleMarker(o.points[0],{radius:8,color:o.color,bubblingMouseEvents:false}))
       :o.type==='Route'
         ?L.polyline(o.points,{color:o.color,weight:4,bubblingMouseEvents:false})
-        :L.polygon(o.points,{color:o.color,fillOpacity:.15,bubblingMouseEvents:false});
+        :invalidPolygon
+         ?L.polyline([...o.points,o.points[0]],{color:o.color,weight:3,dashArray:'7 6',bubblingMouseEvents:false})
+         :L.polygon(o.points,{color:o.color,fillOpacity:.15,bubblingMouseEvents:false});
     bindSelectable(l,o.type==='Point'?o.points[0]:null);
-    l.addTo(group);bindControlledPopup(l,clean(o.name)+' · '+o.type+' · '+o.buffer+' NM buffer');
+    l.addTo(group);
+    bindControlledPopup(l,clean(o.name)+' · '+o.type+' · '+o.buffer+' NM buffer'+
+      (invalidPolygon?'<br>⚠ Polygon geometry needs review. Select Edit in Your Workspace to repair its vertex order.':''));
     if(!o.quickMarker)o.points.forEach((p,i)=>{
       const marker=L.circleMarker(p,{radius:5,color:o.color,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false});
       bindSelectable(marker,p);
@@ -1317,6 +1323,7 @@ function lists(){
   const meta=[o.points.length+' point'+(o.points.length===1?'':'s'),
    o.buffer>0?'Buffer '+o.buffer+' NM':null,
    kind==='Route'?total(o.points).toFixed(2)+' NM route':null,
+   kind==='Polygon'&&polygonGeometryDiagnostic(o.points).kind!=='valid'?'⚠ Invalid / crossed polygon · edit to repair':null,
    o.visible===false&&!o.archived?'Currently hidden':null,
    o.archived?'Archived':null].filter(Boolean).join(' · ');
   const cardData={name:o.name||kind,type:kind,detail:meta,
