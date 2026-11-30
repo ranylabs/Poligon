@@ -495,7 +495,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
       <button type="button" id="openHistoryShortcut" onclick="openWorkspaceHistory()">◷ Open History <span id="workspaceArchiveShortcutCount">0</span></button>
       <button type="button" id="restoreLatestShortcut" onclick="restoreLatestArchived()" disabled>↶ Restore latest</button>
     </div>
-    <p class="workspace-cap-note">Up to <b>5 recent unpinned objects</b> and <b>5 unpinned measurements</b> stay active. Older items move to History automatically. <b>Show on every visit</b> keeps an item active.</p>
+    <p class="workspace-cap-note">No limit on active items in Workspace. On refresh, items without <b>Show on every visit</b> move to History. Archived items are displayed newest first and remain saved until deleted manually.</p>
   <div class="workspace-group">
     <div class="workspace-group-heading"><span class="workspace-group-icon object-icon">⬡</span><span>PLOTTED OBJECTS</span><span id="objectCount" class="workspace-group-count">0</span></div>
     <div id="objectList" aria-label="Saved map objects"></div>
@@ -1003,13 +1003,11 @@ function plot(requestedType){try{
   quickMarker:type==='Point'&&prior?.quickMarker===true};
  const updated=editing>=0;
  if(updated)objects[editing]=obj;else objects.push(obj);
- const moved=applyActiveItemLimits();
  const persisted=save();
  draw();zoom(p);
  if(persisted)resetEditor();
  notifyWorkspace(persisted?
-  (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace'+
-   (moved.length?' · '+moved.length+' older item(s) moved to History':''):
+  (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace':
   'NOT SAVED on this device — export Project JSON before refreshing');
  revealSavedWorkspace();
  }catch(e){alert(e.message)}
@@ -1154,33 +1152,23 @@ function itemCounts(){
  historyObjects:objects.filter(isArchived).length,
  historyMeasures:measures.filter(isArchived).length};
 }
-const ACTIVE_UNPINNED_LIMIT=5;
-function activationTimestamp(entry,index){
- const time=Date.parse(entry.lastActivatedAt||entry.createdAt||'');
- return Number.isFinite(time)?time:0;
+/* Archive newest-first ordering without imposing a Workspace size limit.
+   Do not use archivedAt to order auto-archived entries: on reload many entries
+   receive the same archivedAt, which would obscure their creation order. */
+function historyRecency(entry){
+ const fields=[entry?.lastActivityAt,entry?.updatedAt,entry?.lastActivatedAt,entry?.createdAt];
+ const dates=fields.map(value=>Date.parse(value||'')).filter(Number.isFinite);
+ if(dates.length)return Math.max(...dates);
+ const fallback=Date.parse(entry?.archivedAt||'');
+ return Number.isFinite(fallback)?fallback:0;
 }
-function archiveOverflowInCollection(collection,limit=ACTIVE_UNPINNED_LIMIT){
- const candidates=collection.map((item,index)=>({item,index})).filter(x=>
-  !x.item.archived&&x.item.autoLoad!==true);
- if(candidates.length<=limit)return [];
- candidates.sort((a,b)=>activationTimestamp(a.item,a.index)-activationTimestamp(b.item,b.index)||
-  a.index-b.index);
- const archived=[];
- for(const candidate of candidates.slice(0,candidates.length-limit)){
-  const item=candidate.item;
-  item.archived=true;
-  item.archivedAt=new Date().toISOString();
-  item.visible=false;
-  archived.push(item);
-  if(collection===objects&&editing===candidate.index)resetEditor();
-  if(collection===measures&&measurementEdit?.index===candidate.index)cancelMeasurementEdit(false);
- }
- return archived;
+function newestHistoryFirst(a,b){
+ return historyRecency(b.item)-historyRecency(a.item)||b.index-a.index;
 }
-function applyActiveItemLimits(){
- const archivedObjects=archiveOverflowInCollection(objects);
- const archivedMeasures=archiveOverflowInCollection(measures);
- return [...archivedObjects,...archivedMeasures];
+function archiveOrderedView(items){
+ const records=items.map((item,index)=>({item,index}));
+ return records.filter(x=>!x.item.archived)
+  .concat(records.filter(x=>x.item.archived).sort(newestHistoryFirst));
 }
 function openWorkspaceHistory(){
  const panel=$('history');
@@ -1195,17 +1183,12 @@ function openWorkspaceHistory(){
  }
 }
 function latestArchivedEntry(){
- const list=[
+ const records=[
   ...objects.map((item,index)=>({kind:'object',index,item})),
   ...measures.map((item,index)=>({kind:'measurement',index,item}))
  ].filter(x=>x.item.archived);
- list.sort((a,b)=>{
-  const time=x=>Date.parse(x.item.archivedAt||x.item.lastActivatedAt||x.item.createdAt||'');
-  const first=time(a),second=time(b);
-  return (Number.isFinite(second)?second:0)-(Number.isFinite(first)?first:0)||
-    (a.kind===b.kind?b.index-a.index:a.kind==='object'?-1:1);
- });
- return list[0]||null;
+ records.sort(newestHistoryFirst);
+ return records[0]||null;
 }
 function restoreLatestArchived(){
  const latest=latestArchivedEntry();
@@ -1235,25 +1218,21 @@ function setObjectAlways(index,checked){
  o.autoLoad=!!checked;
  if(checked){o.archived=false;o.visible=true;o.lastActivatedAt=new Date().toISOString()}
  if(editing===index)$('autoload').checked=!!checked;
- const moved=applyActiveItemLimits();
  save();draw();
  notifyWorkspace(checked?'Object set to show on every visit':
-  moved.includes(o)?'Object moved to History because the current list was full':
-  'Object remains here; it will move to History on the next visit');
+  'Object remains in Workspace until refresh, then moves to History');
 }
 function setMeasureAlways(index,checked){
  const m=measures[index];if(!m)return;
  m.autoLoad=!!checked;
  if(checked){m.archived=false;m.visible=true;m.lastActivatedAt=new Date().toISOString()}
- const moved=applyActiveItemLimits();
  save();draw();
  notifyWorkspace(checked?'Measurement set to show on every visit':
-  moved.includes(m)?'Measurement moved to History because the current list was full':
-  'Measurement stays here; it will move to History on the next visit');
+  'Measurement remains in Workspace until refresh, then moves to History');
 }
 function archiveObject(index){
  const o=objects[index];if(!o)return;
- o.archived=true;o.archivedAt=new Date().toISOString();o.visible=false;o.autoLoad=false;
+ o.archived=true;o.archivedAt=new Date().toISOString();o.lastActivityAt=o.archivedAt;o.visible=false;o.autoLoad=false;
  if(editing===index)resetEditor();
  save();draw();notifyWorkspace(o.name+' moved to History');
 }
@@ -1402,28 +1381,24 @@ function onMeasurementRemoved(index){
 function archiveMeasure(index){
  const m=measures[index];if(!m)return;
  if(measurementEdit?.index===index)cancelMeasurementEdit(false);
- m.archived=true;m.archivedAt=new Date().toISOString();m.visible=false;m.autoLoad=false;
+ m.archived=true;m.archivedAt=new Date().toISOString();m.lastActivityAt=m.archivedAt;m.visible=false;m.autoLoad=false;
  save();draw();notifyWorkspace(m.name+' moved to History');
 }
 function restoreObject(index,always=false){
  const o=objects[index];if(!o)return;
  o.archived=false;o.visible=true;o.autoLoad=!!always;
  o.lastActivatedAt=new Date().toISOString();
- const moved=applyActiveItemLimits();
  save();draw();zoom(o.points);
  revealSavedWorkspace(false);
- notifyWorkspace(o.name+' restored '+(always?'and pinned for future visits':'for this session')+
-  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
+ notifyWorkspace(o.name+' restored '+(always?'and pinned for future visits':'for this session'));
 }
 function restoreMeasure(index,always=false){
  const m=measures[index];if(!m)return;
  m.archived=false;m.visible=true;m.autoLoad=!!always;
  m.lastActivatedAt=new Date().toISOString();
- const moved=applyActiveItemLimits();
  save();draw();zoom(m.points);
  revealSavedWorkspace(false);
- notifyWorkspace(m.name+' restored '+(always?'and pinned for future visits':'for this session')+
-  (moved.length?' · '+moved.length+' older measurement(s) moved to History':''));
+ notifyWorkspace(m.name+' restored '+(always?'and pinned for future visits':'for this session'));
 }
 function removeObjectForever(index){
  const item=objects[index];if(!item)return;
@@ -1469,7 +1444,7 @@ function lists(){
  const activeObjects=$('objectList'), activeMeasures=$('measureList'),
        archivedObjects=$('historyObjects'),archivedMeasures=$('historyMeasures');
  for(const host of [activeObjects,activeMeasures,archivedObjects,archivedMeasures])host.replaceChildren();
- objects.forEach((o,index)=>{
+ archiveOrderedView(objects).forEach(({item:o,index})=>{
   const kind=o.type==='Point'?'Point':o.type==='Route'?'Route':'Polygon';
   const glyph=kind==='Point'?(o.quickMarker?'⌖':'●'):kind==='Route'?'⌁':'⬡';
   const meta=[o.points.length+' point'+(o.points.length===1?'':'s'),
@@ -1508,7 +1483,7 @@ function lists(){
  if(!activeObjects.children.length)
   activeObjects.innerHTML='<div class="workspace-empty"><span class="empty-icon">⬡</span><span>No active objects. Create one below or restore from History.</span></div>';
  if(!archivedObjects.children.length)historyEmpty(archivedObjects,'No archived objects.');
- measures.forEach((m,index)=>{
+ archiveOrderedView(measures).forEach(({item:m,index})=>{
   const meta=[m.points.length+' waypoints',total(m.points).toFixed(2)+' NM total',
     m.archived?'Archived':m.visible===false?'Currently hidden':null].filter(Boolean).join(' · ');
   const cardData={name:m.name||'Measurement',type:measurementEdit?.index===index?'EDITING':'MEASUREMENT',detail:meta,
@@ -1641,14 +1616,12 @@ function finishMeasure(){
  measures.push({name:'Measurement '+(measures.length+1),points:[...draft],visible:true,
   autoLoad:false,archived:false,createdAt:new Date().toISOString(),
   lastActivatedAt:new Date().toISOString()});
- const moved=applyActiveItemLimits();
  const persisted=save();
  draw();
  toggleMode('');
  $('measureInfo').textContent=(persisted?'Saved measurement':'Measurement not saved on this device')+' · '+fixedTotal.toFixed(2)+' NM';
  notifyWorkspace(persisted?
-  'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM'+
-   (moved.length?' · '+moved.length+' older measurement(s) moved to History':''):
+  'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM':
   'Measurement NOT SAVED locally — export Project JSON before refreshing');
  revealSavedWorkspace();
 }
@@ -1727,11 +1700,9 @@ function addMarkerFromContext(){
   createdAt:new Date().toISOString(),lastActivatedAt:new Date().toISOString()
  };
  objects.push(marker);
- const moved=applyActiveItemLimits();
  const persisted=save();draw();
  notifyWorkspace(persisted?
-  name+' added to Your Workspace'+
-   (moved.length?' · '+moved.length+' older item(s) moved to History':''):
+  name+' added to Your Workspace':
   'Marker visible in this tab but NOT SAVED — export Project JSON before refreshing');
  revealSavedWorkspace(false);
 }
@@ -1949,10 +1920,9 @@ function importJSON(e){
   if(storageProtectionReason)storageProtectionReason='';
   objects=restored;measures=restoredMeasures;
   resetEditor();
-  const moved=applyActiveItemLimits();
   const persisted=save();draw();fitAll();
   notifyWorkspace(persisted?
-   'Project loaded and saved'+(moved.length?' · '+moved.length+' older unpinned items moved to History':''):
+   'Project loaded and saved; all imported items retained':
    'Project imported but NOT SAVED locally. Export Project JSON before refreshing.');
  }).catch(error=>alert(error.message)).finally(()=>{e.target.value=''});
 }
