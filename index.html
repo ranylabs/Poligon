@@ -469,6 +469,14 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .storage-warning-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .storage-warning-actions button{background:#66503b;color:#fff2dc;border:1px solid #b88b5a;border-radius:7px;min-height:32px;padding:7px 10px;cursor:pointer;font-size:11px;font-weight:750}
 .storage-warning-actions button:hover{background:#866344}
+
+/* Maritime coordinate data always reads LAT -> LONG from left to right. */
+#paste,#points .pt .lat,#points .pt .lon{direction:ltr!important;text-align:left!important;unicode-bidi:isolate}
+#paste{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;line-height:1.6}
+.coordinate-detection-status{display:block;margin-top:10px;font-size:12px;line-height:1.55;direction:ltr;text-align:left}
+.coordinate-detection-status:not(:empty){padding:9px 11px;border:1px solid #40798a;background:#103745;border-radius:8px;color:#b8e7ef}
+.coordinate-detection-status.detection-error{border-color:#ca8867;background:#422c29;color:#ffcfb7}
+.coordinate-detection-status.detection-assumption{border-color:#619c9c;background:#143c43;color:#c9f2e5}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -593,7 +601,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
       <span class="accordion-title"><span class="tool-index">02</span><span>Paste coordinates</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="accordion-content"><textarea id="paste" placeholder="A. 31°51.3′N 034°39.3′E&#10;B. 31°52.2′N 034°38.5′E"></textarea><button onclick="detect()">Detect</button><span id="detected" class="muted"></span></div>
+    <div class="accordion-content"><textarea id="paste" dir="ltr" spellcheck="false" placeholder="A. 31°51.3′N 034°39.3′E&#10;B. 31°52.2′N 034°38.5′E"></textarea><button onclick="detect()">Detect</button><div id="detected" class="coordinate-detection-status muted" dir="ltr" role="status" aria-live="polite"></div></div>
   </details><details class="accordion-tool tool-panel" id="panel-points">
     <summary class="accordion-trigger" aria-label="Expand or collapse Coordinate editor">
       <span class="accordion-title"><span class="tool-index">03</span><span>Coordinate editor</span></span>
@@ -732,7 +740,7 @@ function parse(s,t){s=norm(s).trim();let h=s.match(/[NSEW]/)?.[0];if(h&&!(t==='l
 function ddm(x,t){let a=Math.abs(x),d=Math.floor(a),m=(a-d)*60;return String(d).padStart(t==='lat'?2:3,'0')+'°'+m.toFixed(3).padStart(6,'0')+"'"+(t==='lat'?(x>=0?'N':'S'):(x>=0?'E':'W'))}
 function addPoint(a='',b=''){
  const e=document.createElement('div');e.className='pt';
- e.innerHTML='<input class="lat" placeholder="Latitude"><input class="lon" placeholder="Longitude"><button type="button" aria-label="Remove coordinate" onclick="removeCoordinateRow(this)">×</button>';
+ e.innerHTML='<input class="lat" dir="ltr" placeholder="Latitude"><input class="lon" dir="ltr" placeholder="Longitude"><button type="button" aria-label="Remove coordinate" onclick="removeCoordinateRow(this)">×</button>';
  e.querySelector('.lat').value=a;e.querySelector('.lon').value=b;
  $('points').appendChild(e);updatePlotChoices();
 }
@@ -942,7 +950,77 @@ function saveSingleGeometry(){
 }
 $('points').addEventListener('input',updatePlotChoices);
 $('points').addEventListener('change',updatePlotChoices);
-function detect(){let s=norm($('paste').value),res=[];let part=String.raw`\d{1,3}(?:\.\d+)?(?:\s*°?\s*\d{1,2}(?:\.\d+)?)?(?:\s*['"]?\s*\d{1,2}(?:\.\d+)?)?`;let re=new RegExp('('+part+'\\s*[\'"]?\\s*[NS])\\s*[,;|/:-]?\\s*('+part+'\\s*[\'"]?\\s*[EW])','g'),m;while((m=re.exec(s))){let a=parse(m[1],'lat'),b=parse(m[2],'lon');if(a!==null&&b!==null)res.push([a,b])}if(!res.length)for(let line of s.split('\n')){let m=line.match(/([-+]?\d{1,2}\.\d+)\s*[,;\s]\s*([-+]?\d{1,3}\.\d+)/);if(m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180)res.push([+m[1],+m[2]])}if(res.length){$('points').innerHTML='';res.forEach(p=>addPoint(ddm(p[0],'lat'),ddm(p[1],'lon')));revealAccordion('panel-points',true)}$('detected').textContent=res.length+' coordinate pairs detected'}
+
+function parseBareDMSLine(line){
+ // Strict six-number DMS: latitude D M S then longitude D M S, without hemisphere letters.
+ // A leading list number (e.g. "1.") is removed before reaching this parser.
+ const matched=String(line).trim().match(/^(\d{1,2})\s+(\d{1,2})\s+(\d{1,2}(?:\.\d+)?)\s+(\d{1,3})\s+(\d{1,2})\s+(\d{1,2}(?:\.\d+)?)$/);
+ if(!matched)return null;
+ const [latD,latM,latS,lonD,lonM,lonS]=matched.slice(1).map(Number);
+ if(latD>90||lonD>180||latM>=60||lonM>=60||latS>=60||lonS>=60||
+    (latD===90&&(latM!==0||latS!==0))||
+    (lonD===180&&(lonM!==0||lonS!==0)))
+  return {error:'Latitude/longitude degrees, minutes or seconds out of range'};
+ return {point:[latD+latM/60+latS/3600,lonD+lonM/60+lonS/3600],assumedNE:true};
+}
+function detectCoordinateText(input){
+ const source=norm(input),result=[],invalidLines=[];
+ let assumedNE=0;
+ const component='\\d{1,3}(?:\\.\\d+)?(?:\\s*°?\\s*\\d{1,2}(?:\\.\\d+)?)?(?:\\s*[\\x27\\x22]?\\s*\\d{1,2}(?:\\.\\d+)?)?';
+ const withHemispheres=new RegExp('('+component+'\\s*[\\x27\\x22]?\\s*[NS])\\s*[,;|/:-]?\\s*('+component+'\\s*[\\x27\\x22]?\\s*[EW])','g');
+ const decimalPair=/^([-+]?\d{1,2}\.\d+)\s*[,;\s]\s*([-+]?\d{1,3}\.\d+)$/;
+ source.split(/\r?\n/).forEach((original,index)=>{
+  const line=original.replace(/^\s*(?:\d{1,3}|[A-Z])[.)]\s+/,'').trim();
+  if(!line)return;
+  const bare=parseBareDMSLine(line);
+  if(bare){
+   if(bare.error){invalidLines.push(index+1);return}
+   result.push(bare.point);assumedNE++;return;
+  }
+  withHemispheres.lastIndex=0;
+  let match,explicitFound=false;
+  while((match=withHemispheres.exec(line))){
+   explicitFound=true;
+   const lat=parse(match[1],'lat'),lon=parse(match[2],'lon');
+   if(lat===null||lon===null)invalidLines.push(index+1);
+   else result.push([lat,lon]);
+  }
+  if(explicitFound)return;
+  const decimal=line.match(decimalPair);
+  if(decimal){
+   const lat=Number(decimal[1]),lon=Number(decimal[2]);
+   if(Math.abs(lat)>90||Math.abs(lon)>180)invalidLines.push(index+1);
+   else result.push([lat,lon]);
+   return;
+  }
+  // Do not silently skip six-number rows with out-of-range degrees/minutes/seconds.
+  if(/^(?:\d+\s+){5}\d+(?:\.\d+)?$/.test(line))invalidLines.push(index+1);
+ });
+ return {points:result,assumedNE,invalidLines:[...new Set(invalidLines)]};
+}
+function detect(){
+ const status=$('detected'),data=detectCoordinateText($('paste').value);
+ status.classList.remove('detection-error','detection-assumption');
+ if(data.invalidLines.length){
+  status.classList.add('detection-error');
+  status.textContent='Not imported: invalid coordinates on line(s) '+data.invalidLines.join(', ')+
+    '. Check degrees, minutes (0–59) and seconds (0–59), then Detect again.';
+  return;
+ }
+ if(!data.points.length){
+  status.classList.add('detection-error');
+  status.textContent='No coordinate pairs found. Expected LAT D M S then LONG D M S, left to right.';
+  return;
+ }
+ $('points').replaceChildren();
+ data.points.forEach(p=>addPoint(ddm(p[0],'lat'),ddm(p[1],'lon')));
+ revealAccordion('panel-points',true);
+ const total=data.points.length;
+ status.textContent=total+' coordinate pair'+(total===1?'':'s')+' detected — LAT → LONG (left to right).'+
+  (data.assumedNE?' '+data.assumedNE+' row'+(data.assumedNE===1?'':'s')+
+   ' without hemispheres: assumed N (latitude) and E (longitude).':'');
+ if(data.assumedNE)status.classList.add('detection-assumption');
+}
 function points(){let out=[];for(let r of document.querySelectorAll('.pt')){let a=r.querySelector('.lat').value,b=r.querySelector('.lon').value;if(!a&&!b)continue;let x=parse(a,'lat'),y=parse(b,'lon');if(x===null||y===null)throw Error('Invalid coordinate: '+a+' '+b);out.push([x,y])}return out}
 function resetEditor(){
  editing=-1;
