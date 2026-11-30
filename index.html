@@ -1168,9 +1168,7 @@ function openWorkspaceHistory(){
  panel.open=true;
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  const search=$('historySearch');
- if(search&&objects.some(o=>o.archived)||measures.some(m=>m.archived)){
-  if(search)search.placeholder='Search archived objects and measurements';
- }
+ if(search)search.placeholder='Search archived objects and measurements';
 }
 function latestArchivedEntry(){
  const list=[
@@ -1211,17 +1209,23 @@ function updateWorkspaceTotals(){
 function setObjectAlways(index,checked){
  const o=objects[index];if(!o)return;
  o.autoLoad=!!checked;
- if(checked){o.archived=false;o.visible=true}
+ if(checked){o.archived=false;o.visible=true;o.lastActivatedAt=new Date().toISOString()}
  if(editing===index)$('autoload').checked=!!checked;
+ const moved=applyActiveItemLimits();
  save();draw();
- notifyWorkspace(checked?'Object set to show on every visit':'Object will move to History on the next visit');
+ notifyWorkspace(checked?'Object set to show on every visit':
+  moved.includes(o)?'Object moved to History because the current list was full':
+  'Object remains here; it will move to History on the next visit');
 }
 function setMeasureAlways(index,checked){
  const m=measures[index];if(!m)return;
  m.autoLoad=!!checked;
- if(checked){m.archived=false;m.visible=true}
+ if(checked){m.archived=false;m.visible=true;m.lastActivatedAt=new Date().toISOString()}
+ const moved=applyActiveItemLimits();
  save();draw();
- notifyWorkspace(checked?'Measurement set to show on every visit':'Measurement will move to History on the next visit');
+ notifyWorkspace(checked?'Measurement set to show on every visit':
+  moved.includes(m)?'Measurement moved to History because the current list was full':
+  'Measurement stays here; it will move to History on the next visit');
 }
 function archiveObject(index){
  const o=objects[index];if(!o)return;
@@ -1380,14 +1384,22 @@ function archiveMeasure(index){
 function restoreObject(index,always=false){
  const o=objects[index];if(!o)return;
  o.archived=false;o.visible=true;o.autoLoad=!!always;
+ o.lastActivatedAt=new Date().toISOString();
+ const moved=applyActiveItemLimits();
  save();draw();zoom(o.points);
- notifyWorkspace(o.name+' restored '+(always?'and pinned for future visits':'for this session'));
+ revealSavedWorkspace(false);
+ notifyWorkspace(o.name+' restored '+(always?'and pinned for future visits':'for this session')+
+  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
 }
 function restoreMeasure(index,always=false){
  const m=measures[index];if(!m)return;
  m.archived=false;m.visible=true;m.autoLoad=!!always;
+ m.lastActivatedAt=new Date().toISOString();
+ const moved=applyActiveItemLimits();
  save();draw();zoom(m.points);
- notifyWorkspace(m.name+' restored '+(always?'and pinned for future visits':'for this session'));
+ revealSavedWorkspace(false);
+ notifyWorkspace(m.name+' restored '+(always?'and pinned for future visits':'for this session')+
+  (moved.length?' · '+moved.length+' older measurement(s) moved to History':''));
 }
 function removeObjectForever(index){
  const item=objects[index];if(!item)return;
@@ -1851,8 +1863,11 @@ function importJSON(e){
   if(measurementEdit?.dirty&&!confirm('Discard unsaved measurement edits and load this project?'))return;
   if(measurementEdit)cancelMeasurementEdit(false);
   objects=restored;measures=restoredMeasures;
-  resetEditor();save();draw();fitAll();
-  notifyWorkspace('Project loaded. Startup display preferences have been preserved.');
+  resetEditor();
+  const moved=applyActiveItemLimits();
+  save();draw();fitAll();
+  notifyWorkspace('Project loaded'+(moved.length?' · '+moved.length+' older unpinned items moved to History':'')+
+   '. All imported items remain stored.');
  }).catch(error=>alert(error.message)).finally(()=>{e.target.value=''});
 }
 function utc(){let d=new Date(),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+'T'+p(d.getUTCHours())+':00'}$('hour').value=utc();
