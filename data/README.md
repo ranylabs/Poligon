@@ -275,6 +275,20 @@ The popup uses the existing Leaflet map, so it stays anchored correctly while th
 - History contains separate lists for saved objects and saved measurements, plus a search box to find old names/types without loading them onto the map. It is not the same as the map basemap / coastline overlays.
 - The active/past states are saved in the existing `poligon-v1` localStorage project, including `autoLoad`, `archived` and optional `archivedAt`. JSON export/import preserves these flags. Legacy V4/V5 Line, Polygon, Point and measurement formats are supported.
 
+### Active Workspace size cap and reliable recovery (November 30, 2026)
+
+The left panel previously displayed saved cards inside a `max-height:340px` flex column. Cards could shrink, clipping their action toolbar when more objects were added. CSS now applies **`flex: 0 0 auto`** to cards, gives the lists a vertically scrollable height, and allows action buttons to wrap without clipping. The same applies to archived object and measurement lists.
+
+An explicit **Open History** and **Restore latest** shortcut is always visible near the top of Your Workspace. The shortcut count shows the number of archived items; Restore latest activates the newest archived item, makes it visible, zooms to it and expands Workspace. The full History remains accessible for choosing a particular older object; its per-card Restore now / Show always / Delete forever controls remain available.
+
+**Automatic archive in the active session:** at most **five non-pinned objects** and **five non-pinned measurements** remain active. When an additional non-pinned item is plotted, created via right-click, saved as a measurement, restored or imported, the **oldest active non-pinned** entry is moved into History. The item is *never deleted*. Items with **Show on every visit** checked are exempt from the limit and may exceed five. New or explicitly restored geometry receives an activation timestamp and is retained over older entries. This cap does not apply to stored history volume.
+
+A newly plotted polygon/route/point is explicitly shown on the map, including after updating a previously hidden object. Its coordinate order is still validated for crossed polygon edges before saving. The save toast also reports when older items were auto-archived.
+
+On an app reload, the existing default behavior remains: non-pinned saved items move into History and are not automatically drawn; they can be returned via Open History, per-item Restore now or Restore latest. Marking **Show on every visit** prevents that relocation on subsequent app opens. No existing geometry, object names, original coordinates or `poligon-v1` storage keys are intentionally changed by this feature.
+
+**Safety / QA:** source syntax plus simulated overflow (8 objects, 7 measurements), pinning, restore recency and old-item archive scenarios are checked. Actual browser visual QA and GitHub Pages propagation are still pending.
+
 ### Cloud synchronization decision — postponed, NO accounts/role management
 
 Current requirement: avoid sign-in screens, multiple users and complex access permissions. **Cloud sync is not deployed**, and operator records stay in the local browser unless manually exported.
