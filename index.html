@@ -1829,7 +1829,44 @@ document.addEventListener('keydown',event=>{
  }
 });
 /* Right-click is handled by the unified map action menu above. */
-function save(){try{localStorage.setItem('poligon-v1',JSON.stringify({objects,measures}))}catch(e){console.warn(e)}}function deleteAll(){if(confirm('Delete all objects?')){objects=[];resetEditor();save();draw()}}
+/* Local-first project storage. Do not silently claim success when browser storage fails.
+   A damaged stored record stays untouched until the operator explicitly imports a replacement. */
+let originalStoredProjectRaw=null,storageProtectionReason='';
+function showStorageWarning(message){
+ const notice=$('storageWarning'),label=$('storageWarningText');
+ if(!notice||!label)return;
+ notice.hidden=!message;
+ if(message)label.textContent=String(message);
+}
+function downloadStoredRecoveryJSON(){
+ let raw=originalStoredProjectRaw;
+ if(raw===null){
+  try{raw=localStorage.getItem(KEY)}catch(error){console.warn('Could not read original project',error)}
+ }
+ if(raw===null){exportJSON();return}
+ download('Poligon-original-recovery.json',raw,'application/json');
+}
+function save(){
+ if(storageProtectionReason){
+  showStorageWarning(storageProtectionReason+
+   ' The original browser data has NOT been overwritten. Export the original data and current project before closing this page.');
+  return false;
+ }
+ try{
+  const data=JSON.stringify({objects,measures});
+  localStorage.setItem(KEY,data);
+  if(localStorage.getItem(KEY)!==data)throw new Error('Browser storage verification failed');
+  originalStoredProjectRaw=data;
+  showStorageWarning('');
+  return true;
+ }catch(error){
+  console.warn('Poligon local save failed',error);
+  showStorageWarning('Local storage failed: '+String(error?.message||error)+
+   '. Changes may only exist in this tab. Export Project JSON now to avoid losing data on refresh.');
+  return false;
+ }
+}
+function deleteAll(){if(confirm('Delete all objects?')){objects=[];resetEditor();if(!save())notifyWorkspace('Not saved on this device — export a backup');draw()}}
 function download(n,c,t){let u=URL.createObjectURL(new Blob([c],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportKML(){let s='<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>';for(let o of objects){let c=o.points.map(p=>p[1]+','+p[0]+',0').join(' '),g=o.type==='Point'?'<Point><coordinates>'+c+'</coordinates></Point>':o.type==='Route'?'<LineString><coordinates>'+c+'</coordinates></LineString>':'<Polygon><outerBoundaryIs><LinearRing><coordinates>'+c+' '+o.points[0][1]+','+o.points[0][0]+',0</coordinates></LinearRing></outerBoundaryIs></Polygon>';s+='<Placemark><name>'+clean(o.name)+'</name>'+g+'</Placemark>'}download('Poligon.kml',s+'</Document></kml>','application/vnd.google-earth.kml+xml')}
 function exportJSON(){download('Poligon-project.json',JSON.stringify({objects,measures},null,2),'application/json')}
