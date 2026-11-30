@@ -275,6 +275,18 @@ The popup uses the existing Leaflet map, so it stays anchored correctly while th
 - History contains separate lists for saved objects and saved measurements, plus a search box to find old names/types without loading them onto the map. It is not the same as the map basemap / coastline overlays.
 - The active/past states are saved in the existing `poligon-v1` localStorage project, including `autoLoad`, `archived` and optional `archivedAt`. JSON export/import preserves these flags. Legacy V4/V5 Line, Polygon, Point and measurement formats are supported.
 
+### Verified persistence across refresh (30 Nov 2026)
+
+The intended local-only behavior is: **Plot Polygon / Route → saved to browser memory immediately (regardless of Show on every visit) → refresh → absent from map but present in History indefinitely until explicit deletion.**
+
+A previous bug set `archived=true` during page load only in JavaScript memory, without persisting that status. The repaired startup loader now writes the migrated `archived`, `visible` and `archivedAt` fields back to the original `poligon-v1` localStorage key. Subsequent reloads retain the archived record. Pinned objects keep appearing on the map.
+
+Storage writes are now verified by reading back `localStorage`. A failed write reports a persistent visible warning and provides export actions. A damaged record is isolated, the original stored JSON is preserved, and the user can export both the raw recovery data and readable valid entries; the application never silently overwrites the original with a partially loaded dataset. A deliberate JSON import may replace protected records only after explicit warning/confirmation.
+
+The Project control formerly labelled "Delete all objects" was changed to **"Archive all active objects"**. It moves active records to History and cannot silently wipe archived work. Manual per-item Delete/Delete forever remains available, with confirmation; importing a new JSON warns that the current Workspace **and** History would be replaced. Clearing browser site data, private browsing, an origin change, or explicit deletion of browser storage can still remove local records. Export JSON regularly for a separate backup.
+
+**Simulated regression:** an unpinned newly created polygon is saved, disappears from the map on first refresh, appears archived in the persisted raw JSON, remains archived after a second refresh, and can be restored through the existing History functions. Storage quota errors and malformed legacy records are separately checked. Full browser UI verification remains outstanding.
+
 ### Active Workspace size cap and reliable recovery (November 30, 2026)
 
 The left panel previously displayed saved cards inside a `max-height:340px` flex column. Cards could shrink, clipping their action toolbar when more objects were added. CSS now applies **`flex: 0 0 auto`** to cards, gives the lists a vertically scrollable height, and allows action buttons to wrap without clipping. The same applies to archived object and measurement lists.
