@@ -405,6 +405,17 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .leaflet-tooltip.drift-hover-tooltip{background:#0c2c3ade;color:#e5f7ff;border:1px solid #5a99ac;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:750;box-shadow:0 2px 9px #08202f70}
 .leaflet-tooltip.drift-start-label{background:#123446e8;color:#d7eef7;border:1px solid #5b93a7;padding:3px 6px;font-size:10px;box-shadow:none;border-radius:5px;font-weight:750}
 .leaflet-tooltip.drift-datum-tip{background:#14513de8;color:#d5ffef;border:1px solid #58cba0;padding:4px 7px;font-size:10.5px;box-shadow:none;border-radius:6px;font-weight:800}
+
+/* Polygon geometry integrity: no unexpected crossed polygon interiors */
+.polygon-integrity-notice{display:flex;align-items:flex-start;gap:8px;padding:11px 12px;margin:9px 0;border:1px solid #c69a48;border-left:3px solid #edb45b;background:#322a1d;border-radius:9px;color:#f5dfbe}
+.polygon-integrity-notice[hidden]{display:none!important}
+.polygon-integrity-symbol{font-size:16px;line-height:1.4;flex:none;color:#f3c778}
+.polygon-integrity-body{min-width:0;flex:1}
+.polygon-integrity-body strong{display:block;font-size:12.5px;font-weight:820;line-height:1.5;color:#ffdb9d}
+.polygon-integrity-body p{margin:4px 0 8px;color:#e2cfae;line-height:1.55;font-size:11.5px}
+.tool-panel .polygon-integrity-notice #polygonFixOrderButton{display:block;margin:5px 0 0;border:1px solid #e2bc73;background:#8c642f;color:#fff3d8;font-size:12px;font-weight:830;min-height:35px;padding:8px 10px;border-radius:7px;cursor:pointer}
+.tool-panel .polygon-integrity-notice #polygonFixOrderButton[hidden]{display:none!important}
+.tool-panel .polygon-integrity-notice #polygonFixOrderButton:hover{background:#a87935}
 </style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -533,6 +544,14 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <p id="plotChoiceHelp" class="plot-choice-help" aria-live="polite">Enter at least one complete latitude / longitude pair.</p>
   <div id="singlePlotOption" hidden>
    <button id="singlePlotButton" type="button" class="plot-main-button" onclick="saveSingleGeometry()">Save point</button>
+  </div>
+  <div id="polygonIntegrityNotice" class="polygon-integrity-notice" role="status" hidden>
+   <span class="polygon-integrity-symbol" aria-hidden="true">⚠</span>
+   <div class="polygon-integrity-body">
+    <strong id="polygonIntegrityTitle">Polygon geometry needs review</strong>
+    <p id="polygonIntegrityMessage"></p>
+    <button type="button" id="polygonFixOrderButton" onclick="applyPolygonOrderSuggestion()" hidden>↻ Correct order &amp; plot polygon</button>
+   </div>
   </div>
   <div id="multiplePlotOptions" class="plot-choice-buttons" hidden>
    <button id="plotPolygonButton" class="plot-main-button plot-polygon" type="button" onclick="plot('Polygon')" title="Close the last coordinate back to the first">⬡ &nbsp;Plot Polygon</button>
