@@ -1926,13 +1926,19 @@ function importJSON(e){
   const restored=normalizeProjectObjects(rawObjects);
   const restoredMeasures=normalizeProjectMeasures(rawMeasures);
   if(measurementEdit?.dirty&&!confirm('Discard unsaved measurement edits and load this project?'))return;
+  if(storageProtectionReason&&!confirm(
+   'Stored browser data could not be read safely. Importing this project will replace those records. '+
+   'Export the ORIGINAL recovery copy first. Continue?'))return;
   if(measurementEdit)cancelMeasurementEdit(false);
+  // Selecting a project file is an explicit recovery/replacement action.
+  if(storageProtectionReason)storageProtectionReason='';
   objects=restored;measures=restoredMeasures;
   resetEditor();
   const moved=applyActiveItemLimits();
-  save();draw();fitAll();
-  notifyWorkspace('Project loaded'+(moved.length?' · '+moved.length+' older unpinned items moved to History':'')+
-   '. All imported items remain stored.');
+  const persisted=save();draw();fitAll();
+  notifyWorkspace(persisted?
+   'Project loaded and saved'+(moved.length?' · '+moved.length+' older unpinned items moved to History':''):
+   'Project imported but NOT SAVED locally. Export Project JSON before refreshing.');
  }).catch(error=>alert(error.message)).finally(()=>{e.target.value=''});
 }
 function utc(){let d=new Date(),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+'T'+p(d.getUTCHours())+':00'}$('hour').value=utc();
