@@ -684,6 +684,155 @@ function getCoordinateEditorStatus(){
  }
  return {valid,invalid};
 }
+/* Polygon geometry integrity. Coordinates are [latitude,longitude].
+   Never guess the perimeter for concave/ambiguous regions; Route keeps user order. */
+function projectedPolygon(points){
+ const origin=points[0][1];
+ const avgLat=points.reduce((s,p)=>s+p[0],0)/points.length;
+ const scale=Math.max(.0001,Math.cos(avgLat*Math.PI/180));
+ return points.map(p=>({
+  x:((((p[1]-origin+540)%360)+360)%360-180)*scale,
+  y:p[0]
+ }));
+}
+function polygonCross(a,b,c){
+ return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+}
+function polygonSame(a,b){
+ return Math.abs(a.x-b.x)<1e-7&&Math.abs(a.y-b.y)<1e-7;
+}
+function polygonOnSegment(a,b,p){
+ const tol=1e-11;
+ return Math.abs(polygonCross(a,b,p))<tol&&
+  p.x>=Math.min(a.x,b.x)-tol&&p.x<=Math.max(a.x,b.x)+tol&&
+  p.y>=Math.min(a.y,b.y)-tol&&p.y<=Math.max(a.y,b.y)+tol;
+}
+function polygonSegmentsIntersect(a,b,c,d){
+ const t=1e-11;
+ const o1=polygonCross(a,b,c),o2=polygonCross(a,b,d);
+ const o3=polygonCross(c,d,a),o4=polygonCross(c,d,b);
+ if(((o1>t&&o2< -t)||(o1< -t&&o2>t))&&
+    ((o3>t&&o4< -t)||(o3< -t&&o4>t)))return true;
+ return (Math.abs(o1)<=t&&polygonOnSegment(a,b,c))||
+        (Math.abs(o2)<=t&&polygonOnSegment(a,b,d))||
+        (Math.abs(o3)<=t&&polygonOnSegment(c,d,a))||
+        (Math.abs(o4)<=t&&polygonOnSegment(c,d,b));
+}
+function polygonCrossingPairs(projected){
+ const pairs=[],n=projected.length;
+ for(let i=0;i<n;i++){
+  for(let j=i+2;j<n;j++){
+   if(i===0&&j===n-1)continue; // Adjacent edges share a vertex.
+   if(polygonSegmentsIntersect(projected[i],projected[(i+1)%n],
+      projected[j],projected[(j+1)%n]))pairs.push([i,j]);
+   if(pairs.length>=8)return pairs;
+  }
+ }
+ return pairs;
+}
+function polygonHullOrder(projected){
+ const points=projected.map((p,i)=>({...p,index:i})).sort((a,b)=>
+  a.x-b.x||a.y-b.y||a.index-b.index);
+ const build=(sequence)=>{
+  const stack=[];
+  for(const p of sequence){
+   while(stack.length>=2&&polygonCross(stack[stack.length-2],stack[stack.length-1],p)<=1e-11)stack.pop();
+   stack.push(p);
+  }
+  return stack;
+ };
+ const lower=build(points),upper=build([...points].reverse());
+ return lower.slice(0,-1).concat(upper.slice(0,-1)).map(p=>p.index);
+}
+function polygonGeometryDiagnostic(points){
+ if(points.length<3)return {kind:'tooFew'};
+ const projected=projectedPolygon(points);
+ if(polygonSame(projected[0],projected[projected.length-1]))
+  return {kind:'closingPoint',order:points.slice(0,-1).map((_,i)=>i)};
+ for(let i=0;i<projected.length;i++){
+  for(let j=i+1;j<projected.length;j++){
+   if(polygonSame(projected[i],projected[j]))
+    return {kind:'duplicate',first:i,second:j};
+  }
+ }
+ const cross=polygonCrossingPairs(projected);
+ if(cross.length){
+  let order=null;
+  const rangeX=Math.max(...projected.map(p=>p.x))-Math.min(...projected.map(p=>p.x));
+  if(points.length<=64&&rangeX<100&&projected.every(p=>Math.abs(p.y)<85)){
+   const hull=polygonHullOrder(projected);
+   if(hull.length===points.length){
+    const start=hull.indexOf(0);
+    const forward=hull.slice(start).concat(hull.slice(0,start));
+    const backward=[forward[0],...forward.slice(1).reverse()];
+    const score=c=>c.reduce((a,id,pos)=>a+(id===pos?5:0)-Math.abs(id-pos)*.01,0);
+    const chosen=score(forward)>=score(backward)?forward:backward;
+    if(!polygonCrossingPairs(chosen.map(i=>projected[i])).length)order=chosen;
+   }
+  }
+  return {kind:'crossing',crossings:cross,order};
+ }
+ const anchor=projected[0];let twiceArea=0;
+ for(let i=0;i<projected.length;i++){
+  const a=projected[i],b=projected[(i+1)%projected.length];
+  twiceArea+=(a.x-anchor.x)*(b.y-anchor.y)-(a.y-anchor.y)*(b.x-anchor.x);
+ }
+ if(Math.abs(twiceArea)<1e-11)return {kind:'zeroArea'};
+ return {kind:'valid'};
+}
+function polygonOrderText(order){
+ return order.map(i=>String(i+1)).join(' → ');
+}
+function showPolygonIntegrity(diagnostic){
+ const box=$('polygonIntegrityNotice');
+ if(!box)return;
+ const fixButton=$('polygonFixOrderButton');
+ if(!diagnostic||diagnostic.kind==='valid'||diagnostic.kind==='tooFew'){
+  box.hidden=true;fixButton.hidden=true;return;
+ }
+ box.hidden=false;
+ const title=$('polygonIntegrityTitle'),message=$('polygonIntegrityMessage');
+ if(diagnostic.kind==='closingPoint'){
+  title.textContent='Repeated closing coordinate';
+  message.textContent='The final point repeats the first. Close the polygon automatically instead of drawing the duplicate vertex.';
+ }else if(diagnostic.kind==='duplicate'){
+  title.textContent='Repeated polygon coordinates';
+  message.textContent='Positions '+(diagnostic.first+1)+' and '+(diagnostic.second+1)+
+   ' are identical. Remove or correct the repeated position before plotting an area.';
+ }else if(diagnostic.kind==='crossing'){
+  const pair=diagnostic.crossings[0],n=points().length;
+  title.textContent='Polygon sides intersect';
+  message.textContent='Edges '+(pair[0]+1)+'–'+((pair[0]+1)%n+1)+
+   ' and '+(pair[1]+1)+'–'+((pair[1]+1)%n+1)+' cross. '+
+   (diagnostic.order?'Suggested perimeter order: '+polygonOrderText(diagnostic.order)+'. Coordinates will not change.':
+    'This shape is not an unambiguous convex polygon. Review point order manually.')+
+   ' Plot Route always keeps your original sequence.';
+ }else{
+  title.textContent='Polygon has no enclosed area';
+  message.textContent='The vertices appear collinear. Review the coordinates or choose Plot Route.';
+ }
+ fixButton.hidden=!diagnostic.order;
+ fixButton.textContent=diagnostic.kind==='closingPoint'?'Remove repeated closing point & plot':'↻ Correct order & plot polygon';
+}
+function applyPolygonOrderSuggestion(){
+ try{
+  const status=getCoordinateEditorStatus();
+  if(status.invalid)throw Error('Complete or remove invalid coordinate rows first.');
+  const original=points(),analysis=polygonGeometryDiagnostic(original);
+  if(!Array.isArray(analysis.order))throw Error('No safe automatic perimeter repair is available.');
+  const rows=[...$('points').querySelectorAll('.pt')];
+  const filled=rows.filter(row=>row.querySelector('.lat').value.trim()||row.querySelector('.lon').value.trim());
+  const blanks=rows.filter(row=>!filled.includes(row));
+  if(filled.length!==original.length||analysis.order.some(i=>!filled[i]))
+   throw Error('Coordinate editor changed. Review the points before retrying.');
+  $('points').replaceChildren(...analysis.order.map(i=>filled[i]),...blanks);
+  updatePlotChoices();
+  if(polygonGeometryDiagnostic(points()).kind!=='valid')throw Error('The repaired order still needs review.');
+  notifyWorkspace('Polygon perimeter order corrected ('+polygonOrderText(analysis.order)+').');
+  plot('Polygon');
+ }catch(error){alert(error.message)}
+}
+
 function updatePlotChoices(){
  const single=$('singlePlotOption'),multiple=$('multiplePlotOptions'),help=$('plotChoiceHelp');
  if(!single||!multiple||!help)return;
