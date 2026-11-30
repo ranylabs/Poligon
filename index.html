@@ -980,13 +980,17 @@ function plot(requestedType){try{
  const prior=editing>=0?objects[editing]:null;
  const obj={name:$('name').value.trim()||type+' '+(objects.length+1),type,color:$('color').value,
   buffer:Math.max(0,+$('buffer').value||0),autoLoad:$('autoload').checked,
-  points:p,visible:prior?prior.visible!==false:true,
+  points:p,visible:true,
   archived:false,createdAt:prior?.createdAt||new Date().toISOString(),
+  lastActivatedAt:new Date().toISOString(),
   quickMarker:type==='Point'&&prior?.quickMarker===true};
  const updated=editing>=0;
  if(updated)objects[editing]=obj;else objects.push(obj);
- save();draw();zoom(p);resetEditor();
- notifyWorkspace((updated?'Updated ':'Saved ')+obj.name+' in Your Workspace');
+ resetEditor();
+ const moved=applyActiveItemLimits();
+ save();draw();zoom(p);
+ notifyWorkspace((updated?'Updated ':'Saved ')+obj.name+' in Your Workspace'+
+  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
  revealSavedWorkspace();
  }catch(e){alert(e.message)}
 }
@@ -1599,12 +1603,15 @@ function finishMeasure(){
  if(draft.length<2){$('measureInfo').textContent='At least two points required to save a measurement.';return}
  const fixedTotal=total(draft);
  measures.push({name:'Measurement '+(measures.length+1),points:[...draft],visible:true,
-  autoLoad:false,archived:false,createdAt:new Date().toISOString()});
+  autoLoad:false,archived:false,createdAt:new Date().toISOString(),
+  lastActivatedAt:new Date().toISOString()});
+ const moved=applyActiveItemLimits();
  save();
  draw();
  toggleMode('');
  $('measureInfo').textContent='Saved measurement · '+fixedTotal.toFixed(2)+' NM';
- notifyWorkspace('Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM');
+ notifyWorkspace('Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM'+
+  (moved.length?' · '+moved.length+' older measurement(s) moved to History':''));
  revealSavedWorkspace();
 }
 function cancelMeasure(){
@@ -1678,11 +1685,14 @@ function addMarkerFromContext(){
   name,type:'Point',
   points:[[target.lat,target.lng]],
   color:$('color')?.value||'#2da6e9',
-  buffer:0,visible:true,autoLoad:false,archived:false,quickMarker:true,createdAt:new Date().toISOString()
+  buffer:0,visible:true,autoLoad:false,archived:false,quickMarker:true,
+  createdAt:new Date().toISOString(),lastActivatedAt:new Date().toISOString()
  };
  objects.push(marker);
+ const moved=applyActiveItemLimits();
  save();draw();
- notifyWorkspace(name+' added to Your Workspace');
+ notifyWorkspace(name+' added to Your Workspace'+
+  (moved.length?' · '+moved.length+' older item(s) moved to History':''));
  revealSavedWorkspace(false);
 }
 
