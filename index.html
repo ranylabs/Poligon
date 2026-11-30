@@ -839,6 +839,7 @@ function updatePlotChoices(){
  const {valid,invalid}=getCoordinateEditorStatus();
  $('plotPointCount').textContent=valid+' valid point'+(valid===1?'':'s');
  single.hidden=true;multiple.hidden=true;
+ showPolygonIntegrity(null);
  $('plotPolygonButton').classList.remove('is-current');
  $('plotRouteButton').classList.remove('is-current');
  const editingObject=editing>=0?objects[editing]:null;
@@ -863,6 +864,10 @@ function updatePlotChoices(){
   if(current==='Route')$('plotRouteButton').classList.add('is-current');
   help.textContent='Editing '+editingObject.type+': keep this type or choose the other geometry below.';
  }else help.textContent='Polygon closes the area. Route connects the points without closing.';
+ if(valid<=120){
+   const check=polygonGeometryDiagnostic(points());
+   if(check.kind!=='valid')showPolygonIntegrity(check);
+ }
 }
 function saveSingleGeometry(){
  const {valid,invalid}=getCoordinateEditorStatus();
@@ -914,6 +919,15 @@ function plot(requestedType){try{
  else if(p.length===2)type='Route';
  else if(requestedType==='Polygon'||requestedType==='Route')type=requestedType;
  else throw Error('Choose Plot Polygon or Plot Route below the coordinate table.');
+ if(type==='Polygon'){
+  const diagnostic=polygonGeometryDiagnostic(p);
+  if(diagnostic.kind!=='valid'){
+   showPolygonIntegrity(diagnostic);
+   $('polygonIntegrityNotice').scrollIntoView({behavior:'smooth',block:'nearest'});
+   notifyWorkspace('Polygon not saved: review crossed or invalid geometry. Route is unchanged.');
+   return;
+  }
+ }
  const prior=editing>=0?objects[editing]:null;
  const obj={name:$('name').value.trim()||type+' '+(objects.length+1),type,color:$('color').value,
   buffer:Math.max(0,+$('buffer').value||0),autoLoad:$('autoload').checked,
