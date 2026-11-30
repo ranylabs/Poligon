@@ -160,6 +160,25 @@ Poligon separates **Your Workspace** (saved results) from **Map Tools** (actions
 - Deletion requires confirmation. No change to existing project JSON/localStorage formats, and all previously saved measurements/objects remain compatible.
 - Tool actions are visually separated below **MAP TOOLS**, and creation/saving buttons receive primary styles.
 
+### Pasting DMS positions without hemisphere letters (30 Nov 2026)
+
+The Coordinate Parser accepts numbered rows with six whitespace-separated numbers and no explicit N/E:
+
+`1. 32 52 12 033 44 21`
+
+The components are interpreted strictly **from LEFT to RIGHT**:
+
+- **Latitude** = first three fields, `32°52′12″N`
+- **Longitude** = last three fields, `033°44′21″E`
+
+The parser removes an optional leading row label (e.g. `1.` or `A.`) before reading positions. It validates degrees, minutes and seconds separately (`minutes < 60`, `seconds < 60`, `latitude ≤ 90°`, `longitude ≤ 180°`), and refuses to import any batch containing malformed six-number rows rather than quietly skipping those positions.
+
+**Direction assumption:** absence of hemisphere indicators explicitly assumes **North latitude / East longitude** for this table format. A detection status message states that assumption, and the resulting editor inputs are still rendered in standard N/E DDM notation. Users must review the direction if their positions are in other hemispheres.
+
+The Paste Coordinates text box and both Coordinate Editor columns force `dir="ltr"` so the display always reads **LAT → LONG**, not a right-to-left reversal. Existing explicit N/E DMS/DDM and decimal coordinate rows remain supported, including when mixed with the new notation.
+
+**QA:** All fifteen real 30 Nov 2026 positions were parsed in sequence; first was `32.87000000 N, 33.73916667 E`. Mixed explicit/implicit input, headings, malformed minutes and seconds, row-number skipping, and LTR markers were checked.
+
 ### Geometry selection directly below coordinates
 
 The Coordinate editor now chooses geometry **at the final save action** rather than via a separate dropdown in Object settings:
