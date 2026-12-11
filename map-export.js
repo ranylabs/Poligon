@@ -21,11 +21,11 @@ function createDriftScenarioItems(plan, scenarioId, forecastTime, now = new Date
 }
 
 function poligonKmlEntries(objects, measures) {
-  const entries = objects.map((o,i)=>({...o, exportId:'object-'+i, kind:'object',
-    points:o.points.map(p=>[p[0],p[1]]), selected:!o.archived&&o.visible!==false}));
-  measures.forEach((m,i)=>entries.push({...m, exportId:'measurement-'+i, kind:'measurement',
+  const entries = objects.flatMap((o,i)=>o.archived||o.visible===false?[]:[({...o, exportId:'object-'+i, kind:'object',
+    points:o.points.map(p=>[p[0],p[1]]), selected:true})]);
+  measures.forEach((m,i)=>{if(m.archived||m.visible===false)return;entries.push({...m, exportId:'measurement-'+i, kind:'measurement',
     type:'Route',name:m.name||'Measurement '+(i+1),color:'#ffc04a',
-    points:m.points.map(p=>[p[0],p[1]]),selected:!m.archived&&m.visible!==false}));
+    points:m.points.map(p=>[p[0],p[1]]),selected:true});});
   return entries;
 }
 

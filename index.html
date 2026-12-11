@@ -630,11 +630,30 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #driftSavedStatus{display:block;font-size:11px;line-height:1.6;color:#acd9cf;padding:8px 0}
 .drift-overlay-badge{right:60px}
 @media(max-width:750px){.drift-overlay-badge{right:52px}}
+
+/* One wheel-scroll surface, with persistent access to saved measurements. */
+#controls #objectList,#controls #measureList,#controls .history-items{
+ max-height:none;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto;padding-right:1px;
+}
+#controls .app-brand{flex-wrap:wrap}
+#workspaceQuickActions{flex:0 0 100%;display:flex;gap:5px;padding-top:8px}
+#workspaceQuickActions[hidden]{display:none!important}
+#workspaceQuickActions button{flex:1;min-width:0;min-height:34px;margin:0;padding:6px 5px;border:1px solid #38798b;border-radius:6px;background:#17495c;color:#e0f7ff;font-size:10.5px;font-weight:780;cursor:pointer}
+#workspaceQuickActions button:hover{background:#24677b}
+#workspaceQuickActions .workspace-measure-jump{border-color:#c49d53;color:#ffe3a5}
+#controls .saved-card.workspace-selected{outline:2px solid #63e3f0;outline-offset:-2px;box-shadow:0 0 0 3px #53d9e326;background:#194257}
+#controls .saved-card.workspace-selected .saved-card-name{color:#d6fbff}
+#controls .saved-card{scroll-margin-top:145px}
+#controls .plot-main-button:disabled{opacity:.35;cursor:not-allowed;filter:saturate(.3)}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
   <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close tool" title="Close tool">×</button>
-</div>
+<div id="workspaceQuickActions" hidden aria-label="Workspace shortcuts">
+ <button type="button" onclick="showWorkspaceSection('object')">Objects <span id="workspaceObjectShortcutCount">0</span></button>
+ <button type="button" class="workspace-measure-jump" onclick="showWorkspaceSection('measurement')">Measurements <span id="workspaceMeasureShortcutCount">0</span></button>
+ <button type="button" onclick="fitAll()">Fit all</button>
+</div></div>
 <details id="panel-storage" class="tool-panel accordion-tool">
  <summary class="accordion-trigger">Storage &amp; backup</summary>
  <div class="accordion-content">
@@ -671,7 +690,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
       <button type="button" id="openHistoryShortcut" onclick="openWorkspaceHistory()">◷ Open History <span id="workspaceArchiveShortcutCount">0</span></button>
       <button type="button" id="restoreLatestShortcut" onclick="restoreLatestArchived()" disabled>↶ Restore latest</button>
     </div>
-    <p class="workspace-cap-note">No limit on active items in Workspace. On refresh, items without <b>Show on every visit</b> move to History. Archived items are displayed newest first and remain saved until deleted manually.</p>
+    <p class="workspace-cap-note">Items without <b>Show on every visit</b> move to History on refresh. Nothing is deleted.</p>
   <details class="submenu">
 <summary><span class="workspace-group-icon object-icon">⬡</span><span>PLOTTED OBJECTS</span><span id="objectCount" class="workspace-group-count">0</span></summary>
     <div id="objectList" aria-label="Saved map objects"></div>
@@ -887,11 +906,11 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  </div>
 </div></div></div><dialog id="kmlExportDialog" class="kml-dialog" aria-labelledby="kmlExportTitle">
  <h2 id="kmlExportTitle">Export KML</h2>
- <p>Choose the map objects, measurements and drift items to include. Active visible items are selected by default; History items remain optional.</p>
- <div class="kml-actions"><button type="button" onclick="selectKmlItems('visible')">Visible items</button><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
+ <p>Choose from the objects, measurements and drift items currently visible on the map. Hidden and archived items are not included.</p>
+ <div class="kml-actions"><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
  <div id="kmlExportList"></div><div id="kmlExportError" role="alert"></div>
  <div class="kml-footer"><span id="kmlExportCount" role="status" aria-live="polite"></span><div><button type="button" onclick="document.getElementById('kmlExportDialog').close()">Cancel</button><button id="kmlExportConfirm" type="button" onclick="confirmKmlExport()">Download KML</button></div></div>
-</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211"></script><script>
+</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script>
 const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
@@ -1073,36 +1092,34 @@ function updatePlotChoices(){
  const single=$('singlePlotOption'),multiple=$('multiplePlotOptions'),help=$('plotChoiceHelp');
  if(!single||!multiple||!help)return;
  const {valid,invalid}=getCoordinateEditorStatus();
+ const editingObject=editing>=0?objects[editing]:null;
  $('plotPointCount').textContent=valid+' valid point'+(valid===1?'':'s');
  single.hidden=true;multiple.hidden=true;
  showPolygonIntegrity(null);
- $('plotPolygonButton').classList.remove('is-current');
- $('plotRouteButton').classList.remove('is-current');
- const editingObject=editing>=0?objects[editing]:null;
- if(invalid){
-  help.textContent=invalid+' incomplete or invalid coordinate row'+(invalid===1?'':'s')+'. Complete or remove them before saving.';
-  return;
+ for(const [id,type] of [['plotPolygonButton','Polygon'],['plotRouteButton','Route']]){
+  const button=$(id);
+  button.classList.toggle('is-current',editingObject?.type===type);
+  button.textContent=editingObject?(type==='Polygon'?'⬡  Update as Polygon':'⌁  Update as Route'):(type==='Polygon'?'⬡  Plot Polygon':'⌁  Plot Route');
+  button.disabled=!!editingObject&&editingObject.type!==type;
+  button.title=button.disabled?'This object is a '+editingObject.type+'. Create a new object to choose a different type.':'';
  }
+ $('singlePlotButton').disabled=false;
+ if(invalid){help.textContent=invalid+' incomplete or invalid coordinate row'+(invalid===1?'':'s')+'. Complete or remove them before saving.';return}
  if(valid===0){help.textContent='Enter at least one complete latitude / longitude pair.';return}
  if(valid<=2){
   single.hidden=false;
-  const kind=valid===1?'Point':'Route';
+  const kind=editingObject?.type||(valid===1?'Point':'Route');
   $('singlePlotButton').textContent=(editingObject?'Update ':'Save ')+kind;
-  help.textContent=valid===1?'One coordinate creates a point marker.':'Two coordinates create one open line.';
+  $('singlePlotButton').disabled=kind==='Polygon'||kind==='Route'&&valid<2||kind==='Point'&&valid!==1;
+  help.textContent=$('singlePlotButton').disabled?'Keep '+(kind==='Polygon'?'at least three':kind==='Route'?'at least two':'exactly one')+' valid coordinate'+(kind==='Point'?'':'s')+' to update this '+kind+'.':kind==='Point'?'One coordinate creates a point marker.':'Two coordinates create one open line.';
   return;
  }
  multiple.hidden=false;
- $('plotPolygonButton').textContent=editingObject?'⬡  Update as Polygon':'⬡  Plot Polygon';
- $('plotRouteButton').textContent=editingObject?'⌁  Update as Route':'⌁  Plot Route';
- if(editingObject){
-  const current=editingObject.type;
-  if(current==='Polygon')$('plotPolygonButton').classList.add('is-current');
-  if(current==='Route')$('plotRouteButton').classList.add('is-current');
-  help.textContent='Editing '+editingObject.type+': keep this type or choose the other geometry below.';
- }else help.textContent='Polygon closes the area. Route connects the points without closing.';
- if(valid<=120){
-   const check=polygonGeometryDiagnostic(points());
-   if(check.kind!=='valid')showPolygonIntegrity(check);
+ if(editingObject)help.textContent='Editing '+editingObject.type+': geometry type stays the same. Create a new object to use another type.';
+ else help.textContent='Polygon closes the area. Route connects the points without closing.';
+ if(valid<=120&&(!editingObject||editingObject.type==='Polygon')){
+  const check=polygonGeometryDiagnostic(points());
+  if(check.kind!=='valid')showPolygonIntegrity(check);
  }
 }
 function saveSingleGeometry(){
@@ -1224,8 +1241,14 @@ async function plot(requestedType){
  plottingInProgress=true;
  try{
  const p=points();if(!p.length)throw Error('Enter coordinates');
+ const prior=editing>=0?objects[editing]:null;
  let type;
- if(p.length===1)type='Point';
+ if(prior){
+  type=prior.type;
+  if(requestedType!==type)throw Error('This object is a '+type+'. Create a new object to choose a different geometry type.');
+  if(type==='Polygon'&&p.length<3||type==='Route'&&p.length<2||type==='Point'&&p.length!==1)
+   throw Error('Keep enough valid coordinates for this '+type+'. Its geometry type cannot change during editing.');
+ }else if(p.length===1)type='Point';
  else if(p.length===2)type='Route';
  else if(requestedType==='Polygon'||requestedType==='Route')type=requestedType;
  else throw Error('Choose Plot Polygon or Plot Route below the coordinate table.');
@@ -1238,7 +1261,6 @@ async function plot(requestedType){
    return;
   }
  }
- const prior=editing>=0?objects[editing]:null;
  const obj={name:$('name').value.trim()||type+' '+(objects.length+1),type,color:$('color').value,
   buffer:Math.max(0,+$('buffer').value||0),autoLoad:$('autoload').checked,
   points:p,visible:true,
@@ -1250,7 +1272,12 @@ async function plot(requestedType){
  if(updated)objects[editing]=obj;else objects.push(obj);
  const persisted=await save();
  draw();zoom(p);
- if(persisted)resetEditor();
+ if(persisted){
+  $('paste').value='';
+  $('detected').textContent='';
+  $('detected').classList.remove('detection-error','detection-assumption');
+  resetEditor();
+ }
  notifyWorkspace(persisted?
   (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace':
   'NOT SAVED on this device — export Project JSON before refreshing');
@@ -1259,10 +1286,13 @@ async function plot(requestedType){
 }
 function geo(o){let p=o.points.map(x=>[x[1],x[0]]);return o.type==='Point'?turf.point(p[0]):o.type==='Route'?turf.lineString(p):turf.polygon([[...p,p[0]]])}
 function dist(a,b){return map.distance(a,b)/1852}function total(p){return p.slice(1).reduce((s,x,i)=>s+dist(p[i],x),0)}
-function bindSelectable(layer, snappedPoint=null){
+function bindSelectable(layer, snappedPoint=null, workspaceEntry=null){
   layer.options.bubblingMouseEvents=false;
   layer.on('click',ev=>{
-    if(!mode)return;
+    if(!mode){
+      if(workspaceEntry)highlightWorkspaceEntry(workspaceEntry.kind,workspaceEntry.entry);
+      return;
+    }
     if(ev.originalEvent)L.DomEvent.stopPropagation(ev.originalEvent);
     const coordinate=snappedPoint?L.latLng(snappedPoint[0],snappedPoint[1]):ev.latlng;
     processMapSelection(coordinate);
@@ -1286,7 +1316,7 @@ function draw(){
       try{
         L.geoJSON(turf.buffer(geo(o),o.buffer,{units:'nauticalmiles',steps:48}),{
           style:{color:o.color,weight:1,dashArray:'5 4',fillOpacity:.15},
-          onEachFeature:(f,l)=>bindSelectable(l)
+          onEachFeature:(f,l)=>bindSelectable(l,null,{kind:'object',entry:o})
         }).addTo(group)
       }catch(e){console.warn(e)}
     }
@@ -1304,7 +1334,7 @@ function draw(){
         :invalidPolygon
          ?L.polyline([...o.points,o.points[0]],{color:o.color,weight:3,dashArray:'7 6',bubblingMouseEvents:false})
          :L.polygon(o.points,{color:o.color,fillOpacity:.15,bubblingMouseEvents:false});
-    bindSelectable(l,o.type==='Point'?o.points[0]:null);
+    bindSelectable(l,o.type==='Point'?o.points[0]:null,{kind:'object',entry:o});
     l.addTo(group);
     bindControlledPopup(l,o.driftGroupId?clean(o.name)+'<br>'+clean(o.description||'Illustrative drift estimate'):
       clean(o.name)+' · '+o.type+' · '+o.buffer+' NM buffer'+
@@ -1313,18 +1343,18 @@ function draw(){
     if(o.driftGroupId&&o.type==='Point')l.bindTooltip(o.name,{permanent:true,direction:o.driftRole==='incident'?'bottom':'top',className:o.driftRole==='datum'?'drift-datum-tip':'drift-start-label'}).openTooltip();
     if(!o.quickMarker&&!o.driftGroupId)o.points.forEach((p,i)=>{
       const marker=L.circleMarker(p,{radius:5,color:o.color,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false});
-      bindSelectable(marker,p);
+      bindSelectable(marker,p,{kind:'object',entry:o});
       marker.addTo(group).bindTooltip(String(i+1),{permanent:true,direction:'top'});
     });
   });
   measures.forEach((m,index)=>{
     if(m.archived||!m.visible||(measurementEdit&&measurementEdit.index===index))return;
     const line=L.polyline(m.points,{color:'#ffc04a',dashArray:'7 5',weight:3,bubblingMouseEvents:false});
-    bindSelectable(line);
+    bindSelectable(line,null,{kind:'measurement',entry:m});
     line.addTo(group);
     m.points.forEach((p,i)=>{
       const marker=L.circleMarker(p,{radius:5,color:'#ffc04a',bubblingMouseEvents:false});
-      bindSelectable(marker,p);marker.addTo(group);
+      bindSelectable(marker,p,{kind:'measurement',entry:m});marker.addTo(group);
       if(i){
         let a=m.points[i-1],mid=[(a[0]+p[0])/2,(a[1]+p[1])/2];
         L.marker(mid,{opacity:0,interactive:false}).addTo(group)
@@ -1338,6 +1368,7 @@ function draw(){
   redrawDriftArrowheads();
 }
 let workspaceToastTimer=null;
+let selectedWorkspaceEntry=null;
 const TOOL_PANELS=[
  ['panel-paste','Paste Coordinates'],['panel-points','Object & coordinates'],
  ['workspace','Your Workspace'],['history','History / Archive'],
@@ -1376,6 +1407,7 @@ function openToolPanel(id,focus=false){
  if(id==='panel-object')id='panel-points';
  const panel=$(id);if(!panel||panel.hidden)return;
  activeTool=id;
+ $('workspaceQuickActions').hidden=id!=='workspace';
  for(const [toolId,title] of TOOL_PANELS){
   const tool=$(toolId),selected=toolId===id;
   tool.classList.toggle('active-tool',selected);tool.open=selected;
@@ -1407,6 +1439,34 @@ function revealSavedWorkspace(scroll=true){
  $('workspace').querySelectorAll('.submenu').forEach(section=>section.open=true);
 }
 openToolPanel('panel-paste');
+function scrollWorkspaceTo(element){
+ if(!element)return;
+ const controls=$('controls'),head=controls.querySelector('.app-brand');
+ const target=controls.scrollTop+element.getBoundingClientRect().top-controls.getBoundingClientRect().top-(head?.getBoundingClientRect().height||0)-10;
+ controls.scrollTo({top:Math.max(0,target),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function showWorkspaceSection(kind){
+ if(activeTool!=='workspace')revealSavedWorkspace();
+ const list=$(kind==='measurement'?'measureList':'objectList');
+ list.closest('details').open=true;
+ requestAnimationFrame(()=>scrollWorkspaceTo(list.closest('details')));
+}
+function highlightWorkspaceEntry(kind,entry,scroll=true){
+ if(activeTool!=='workspace'||$('controls').hidden)return;
+ selectedWorkspaceEntry={kind,entry};
+ const index=(kind==='measurement'?measures:objects).indexOf(entry);
+ const list=$(kind==='measurement'?'measureList':'objectList');
+ const card=list.querySelector('[data-workspace-index="'+index+'"]');
+ for(const current of $('workspace').querySelectorAll('.saved-card')){
+  const selected=current===card;
+  current.classList.toggle('workspace-selected',selected);
+  if(selected)current.setAttribute('aria-current','true');else current.removeAttribute('aria-current');
+ }
+ if(card){
+  card.closest('details').open=true;
+  if(scroll)requestAnimationFrame(()=>scrollWorkspaceTo(card));
+ }
+}
 function notifyWorkspace(message){
  const toast=$('workspaceToast');
  if(!toast)return;
@@ -1423,9 +1483,13 @@ function workspaceButton(label,action,opts={}){
  btn.addEventListener('click',ev=>{ev.stopPropagation();action()});
  return btn;
 }
-function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=false,autoLoad=null,onAutoLoad=null},actions){
+function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=false,autoLoad=null,onAutoLoad=null,entry=null,index=null},actions){
  const card=document.createElement('article');
  card.className='saved-card'+(measure?' saved-card-measure':'')+(hidden?' hidden-object':'');
+ if(index!==null)card.dataset.workspaceIndex=String(index);
+ const selected=entry&&selectedWorkspaceEntry?.entry===entry;
+ card.classList.toggle('workspace-selected',!!selected);
+ if(selected)card.setAttribute('aria-current','true');
  card.style.setProperty('--entity-accent',accent||'#4dc3df');
  const main=document.createElement('div');main.className='saved-card-main';
  const icon=document.createElement('div');icon.className='saved-card-symbol';icon.textContent=symbol||'◇';
@@ -1509,6 +1573,8 @@ function updateWorkspaceTotals(){
  $('workspaceCounter').textContent=(n.currentObjects+n.currentMeasures)+' active';
  $('objectCount').textContent=n.currentObjects;
  $('measureCount').textContent=n.currentMeasures;
+ $('workspaceObjectShortcutCount').textContent=n.currentObjects;
+ $('workspaceMeasureShortcutCount').textContent=n.currentMeasures;
  $('historyCounter').textContent=(n.historyObjects+n.historyMeasures)+' archived';
  $('historyObjectsCount').textContent=n.historyObjects;
  $('historyMeasuresCount').textContent=n.historyMeasures;
@@ -1760,7 +1826,7 @@ function lists(){
    kind==='Polygon'&&polygonGeometryDiagnostic(o.points).kind!=='valid'?'⚠ Invalid / crossed polygon · edit to repair':null,
    o.visible===false&&!o.archived?'Currently hidden':null,
    o.archived?'Archived':null].filter(Boolean).join(' · ');
-  const cardData={name:o.name||kind,type:kind,detail:meta,
+  const cardData={name:o.name||kind,type:kind,detail:meta,entry:o,index,
    accent:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#3ebfe7',
    symbol:glyph,hidden:o.visible===false,
    autoLoad:o.autoLoad===true,onAutoLoad:checked=>setObjectAlways(index,checked)};
@@ -1793,7 +1859,7 @@ function lists(){
  archiveOrderedView(measures).forEach(({item:m,index})=>{
   const meta=[m.points.length+' waypoints',total(m.points).toFixed(2)+' NM total',
     m.archived?'Archived':m.visible===false?'Currently hidden':null].filter(Boolean).join(' · ');
-  const cardData={name:m.name||'Measurement',type:measurementEdit?.index===index?'EDITING':'MEASUREMENT',detail:meta,
+  const cardData={name:m.name||'Measurement',entry:m,index,type:measurementEdit?.index===index?'EDITING':'MEASUREMENT',detail:meta,
     accent:'#ffc46f',symbol:'⌁',hidden:m.visible===false&&measurementEdit?.index!==index,measure:true,
     autoLoad:m.autoLoad===true,onAutoLoad:checked=>setMeasureAlways(index,checked)};
   if(m.archived){
@@ -1935,6 +2001,7 @@ async function finishMeasure(){
   'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM':
   'Measurement NOT SAVED locally — export Project JSON before refreshing');
  revealSavedWorkspace();
+ highlightWorkspaceEntry('measurement',measures.at(-1));
 }
 function cancelMeasure(){
  if(mode!=='measure')return;
@@ -2219,14 +2286,14 @@ function exportKML(){
    const label=document.createElement('label');label.className='kml-item';
    const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.exportId=item.exportId;checkbox.checked=item.selected;
    const text=document.createElement('span');text.append(document.createTextNode(item.name||item.type));
-   const note=document.createElement('small');note.textContent=item.type+(item.archived?' · History':item.visible===false?' · Hidden':' · On map');text.append(note);
+   const note=document.createElement('small');note.textContent=item.type+' · On map';text.append(note);
    label.append(checkbox,text);field.append(label);checkbox.addEventListener('change',()=>{syncGroup();updateKmlSelection()});
   }
   function syncGroup(){const checks=[...field.querySelectorAll('[data-export-id]')];groupCheck.checked=checks.every(c=>c.checked);groupCheck.indeterminate=checks.some(c=>c.checked)&&!groupCheck.checked}
   groupCheck.addEventListener('change',()=>{field.querySelectorAll('[data-export-id]').forEach(c=>c.checked=groupCheck.checked);groupCheck.indeterminate=false;updateKmlSelection()});
   field.syncSelection=syncGroup;syncGroup();host.append(field);
  }
- if(!kmlExportSnapshot.length){const empty=document.createElement('p');empty.textContent='No saved objects or measurements to export yet.';host.append(empty)}
+ if(!kmlExportSnapshot.length){const empty=document.createElement('p');empty.textContent='No visible objects or measurements on the map to export.';host.append(empty)}
  updateKmlSelection();if(!$('kmlExportDialog').open)$('kmlExportDialog').showModal();
 }
 function updateKmlSelection(){
