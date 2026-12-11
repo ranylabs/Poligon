@@ -477,10 +477,81 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 .coordinate-detection-status:not(:empty){padding:9px 11px;border:1px solid #40798a;background:#103745;border-radius:8px;color:#b8e7ef}
 .coordinate-detection-status.detection-error{border-color:#ca8867;background:#422c29;color:#ffcfb7}
 .coordinate-detection-status.detection-assumption{border-color:#619c9c;background:#143c43;color:#c9f2e5}
-</style></head><body><div id="app"><aside aria-label="Poligon controls"><div class="app-brand">
+
+/* Compact floating menu: the map always occupies the full viewport. */
+#app{display:block;position:relative;height:100dvh;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+#map::after{display:none}
+#menuToggle{position:absolute;top:12px;left:12px;z-index:1201;display:flex;align-items:center;gap:9px;margin:0;padding:6px 13px 6px 6px;min-height:40px;border:1px solid #4a7889;border-radius:24px;background:#102b3ef2;color:#edfaff;font-size:13px;font-weight:800;box-shadow:0 3px 15px #03132155;backdrop-filter:blur(12px)}
+#menuToggle:hover{background:#214a5f}
+.menu-toggle-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#22b7cb;color:#052d3e;font-size:18px;line-height:1}
+#controls{position:absolute;top:62px;left:12px;bottom:auto;z-index:1200;width:320px;min-width:0;max-width:calc(100vw - 24px);height:auto;max-height:calc(100dvh - 112px);padding:0 9px 9px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border:1px solid #355a6c;border-radius:13px;background:linear-gradient(160deg,#102939f5,#0c202ff5);box-shadow:0 10px 35px #020e1c70;backdrop-filter:blur(16px);font-size:12px;scrollbar-gutter:stable}
+#controls[hidden]{display:none!important}
+#controls .app-brand{position:relative;top:auto;gap:8px;padding:10px 9px;margin:0 -9px 7px;background:#122f40;border-bottom:1px solid #315465;border-radius:12px 12px 0 0;box-shadow:none}
+#controls .brand-logo{width:28px;height:28px;border-radius:8px;font-size:20px;box-shadow:none}
+#controls .brand-logo span{font-size:13px;transform:translate(-2px,-7px)}
+#controls .brand-title{font-size:13px;letter-spacing:.04em}
+#controls .brand-eyebrow,#controls .brand-subtitle,#controls .brand-version{display:none}
+#menuClose{flex:none;width:28px;height:28px;margin:0;padding:0;border:1px solid #466c7d;border-radius:50%;background:transparent;color:#b8d5e3;font-size:20px;line-height:1}
+#menuClose:hover{background:#34576a;color:white}
+#controls>details{margin:5px 0;border-radius:8px;padding:0;overflow:clip;box-shadow:none}
+#controls .accordion-trigger,#controls .workspace-trigger,#controls .history-trigger{min-height:37px;padding:8px 10px;gap:8px;border-radius:7px}
+#controls .accordion-title,#controls .workspace-trigger-name,#controls .history-title,#controls .drift-workspace-heading{font-size:12px;letter-spacing:.015em;font-weight:750;gap:7px}
+#controls .accordion-title .tool-index{display:none}
+#controls .accordion-chevron{width:7px;height:7px;margin:0 2px 0 4px;border-width:1.5px}
+#controls .accordion-content,#controls .workspace-content,#controls .history-content,#controls .drift-workspace-content{padding:10px}
+#controls .workspace-counter,#controls .history-counter{font-size:10px;padding:2px 6px;white-space:nowrap}
+#controls .tool-divider{margin:10px 0 6px;padding:8px 2px 0;font-size:9px;letter-spacing:.10em}
+#controls .tool-divider small{display:none}
+#controls .context-discovery-hint{margin:5px 0 8px;padding:7px 8px;font-size:10px;line-height:1.5}
+#controls .tool-panel button{font-size:11px;min-height:31px;padding:6px 9px;margin:4px 3px 2px 0}
+#controls .tool-panel input:not([type=color]),#controls .tool-panel textarea,#controls .tool-panel select{font-size:12px;padding:7px;max-width:100%}
+#controls .tool-panel textarea{height:112px;min-height:85px;line-height:1.7}
+#controls .tool-panel label,#controls .tool-panel .muted,#controls .tool-hint,#controls .workspace-caption,#controls .history-caption,#controls .workspace-cap-note{font-size:11px;line-height:1.55}
+#controls .workspace-heading h3{font-size:13px}
+#controls .workspace-caption{margin:7px 0 9px}
+#controls .workspace-cap-note{padding:7px;margin-bottom:9px}
+#controls .workspace-local{font-size:8px;padding:3px 4px}
+#controls .workspace-recover-row button{font-size:10px;min-height:30px;padding:6px;flex-basis:110px}
+#controls .saved-card-name{font-size:12px}
+#controls .saved-card-meta{font-size:10px}
+#controls .saved-card-main{padding:8px 8px 7px 11px;gap:6px;min-height:55px}
+#controls .saved-card-symbol{width:24px;height:24px;font-size:17px}
+#controls .saved-card-controls{padding:6px 7px 7px 10px;gap:4px}
+#controls .saved-card-controls button{font-size:10px;min-height:30px;padding:5px 6px}
+#controls .saved-card-type{font-size:8px}
+#controls .workspace-group-heading{font-size:10px;letter-spacing:.04em}
+#controls .workspace-group-icon{width:19px;height:19px;font-size:15px}
+#controls .workspace-group-count{font-size:10px;padding:2px 5px}
+#controls .submenu{margin:7px 0;border-top:1px solid #315365;padding-top:6px}
+#controls .submenu>summary{display:flex;align-items:center;gap:7px;list-style:none;cursor:pointer;min-height:32px;font-size:11px;font-weight:750;color:#c8e0e9;padding:5px 2px}
+#controls .submenu>summary::-webkit-details-marker{display:none}
+#controls .submenu>summary::before{content:'›';color:#78cdda;font-size:17px;transition:transform .15s}
+#controls .submenu[open]>summary::before{transform:rotate(90deg)}
+#controls .submenu>summary:focus-visible{outline:2px solid #63dfec;outline-offset:2px;border-radius:3px}
+#controls .submenu>summary .workspace-group-count{margin-left:auto}
+#controls .submenu>summary .workspace-group-heading{margin:0}
+#controls #panel-points .pt{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 26px;gap:3px}
+#controls #panel-points .pt input{font-size:11px;padding:6px 3px}
+#controls #panel-weather input[type=datetime-local]{width:100%;margin:5px 0}
+#hud{left:12px;bottom:12px;max-width:calc(100vw - 24px);padding:6px 9px;font-size:11px}
+#mapProjectSummary{top:15px;left:126px;font-size:10px;padding:6px 8px;max-width:calc(100vw - 190px)}
+.map-reference-warning{top:61px;left:348px;max-width:calc(100vw - 420px);font-size:10px}
+body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(100vw - 80px))}
+.leaflet-bottom.leaflet-left{bottom:48px}
+@media(max-width:750px){
+ #app{display:block}#map{height:100%;width:100%;flex:none}
+ #controls{width:300px;max-height:calc(100dvh - 116px)}
+ #mapProjectSummary{top:16px;left:121px;max-width:calc(100vw - 176px);font-size:9px;padding:5px 6px}
+ .map-reference-warning{left:12px;top:auto;bottom:65px;max-width:calc(100vw - 85px);font-size:9px}
+ #measureHud{bottom:47px;max-width:calc(100vw - 24px)}
+}
+@media(prefers-reduced-motion:reduce){#controls .submenu>summary::before{transition:none}}
+
+</style></head><body><div id="app"><button id="menuToggle" type="button" aria-controls="controls" aria-expanded="true" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span></button><aside id="controls" aria-label="Poligon controls"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
-  <span class="brand-version">BETA</span>
+  <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close menu" title="Close menu">×</button>
 </div>
 <div id="storageWarning" class="storage-warning" role="alert" hidden>
  <div class="storage-warning-title">⚠ SAVED DATA NEEDS ATTENTION</div>
@@ -490,6 +561,13 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <button type="button" onclick="downloadStoredRecoveryJSON()">Export original data</button>
  </div>
 </div>
+<details class="accordion-tool tool-panel" id="panel-paste" open>
+    <summary class="accordion-trigger" aria-label="Expand or collapse Paste coordinates">
+      <span class="accordion-title"><span class="tool-index">02</span><span>Paste Coordinates</span></span>
+      <span class="accordion-chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="accordion-content"><textarea id="paste" dir="ltr" spellcheck="false" placeholder="A. 31°51.3′N 034°39.3′E&#10;B. 31°52.2′N 034°38.5′E"></textarea><button onclick="detect()">Detect</button><div id="detected" class="coordinate-detection-status muted" dir="ltr" role="status" aria-live="polite"></div></div>
+  </details>
 <details id="workspace" class="workspace-panel accordion-workspace">
   <summary class="accordion-trigger workspace-trigger" aria-label="Show or hide saved workspace">
     <span class="workspace-trigger-name"><span class="workspace-kicker-dot"></span> YOUR WORKSPACE</span>
@@ -504,14 +582,14 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
       <button type="button" id="restoreLatestShortcut" onclick="restoreLatestArchived()" disabled>↶ Restore latest</button>
     </div>
     <p class="workspace-cap-note">No limit on active items in Workspace. On refresh, items without <b>Show on every visit</b> move to History. Archived items are displayed newest first and remain saved until deleted manually.</p>
-  <div class="workspace-group">
-    <div class="workspace-group-heading"><span class="workspace-group-icon object-icon">⬡</span><span>PLOTTED OBJECTS</span><span id="objectCount" class="workspace-group-count">0</span></div>
+  <details class="submenu">
+<summary><span class="workspace-group-icon object-icon">⬡</span><span>PLOTTED OBJECTS</span><span id="objectCount" class="workspace-group-count">0</span></summary>
     <div id="objectList" aria-label="Saved map objects"></div>
-  </div>
-  <div class="workspace-group">
-    <div class="workspace-group-heading"><span class="workspace-group-icon measure-icon">⌁</span><span>SAVED MEASUREMENTS</span><span id="measureCount" class="workspace-group-count">0</span></div>
+</details>
+  <details class="submenu">
+<summary><span class="workspace-group-icon measure-icon">⌁</span><span>SAVED MEASUREMENTS</span><span id="measureCount" class="workspace-group-count">0</span></summary>
     <div id="measureList" aria-label="Saved distance measurements"></div>
-  </div>
+</details>
   </div>
 </details>
 <details id="history" class="history-panel accordion-workspace">
@@ -526,14 +604,14 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
    <span>FIND A SAVED ITEM</span>
    <input id="historySearch" type="search" placeholder="Search names or geometry types" oninput="filterHistory()" autocomplete="off">
   </label>
-  <div class="history-section">
-   <div class="workspace-group-heading"><span>ARCHIVED OBJECTS</span><span id="historyObjectsCount" class="workspace-group-count">0</span></div>
+  <details class="submenu">
+<summary><span>ARCHIVED OBJECTS</span><span id="historyObjectsCount" class="workspace-group-count">0</span></summary>
    <div id="historyObjects" class="history-items" aria-label="Archived map objects"></div>
-  </div>
-  <div class="history-section">
-   <div class="workspace-group-heading"><span>ARCHIVED MEASUREMENTS</span><span id="historyMeasuresCount" class="workspace-group-count">0</span></div>
+</details>
+  <details class="submenu">
+<summary><span>ARCHIVED MEASUREMENTS</span><span id="historyMeasuresCount" class="workspace-group-count">0</span></summary>
    <div id="historyMeasures" class="history-items" aria-label="Archived measurements"></div>
-  </div>
+</details>
   <p class="history-footnote">History is saved locally in this browser, not in the cloud. Export Project JSON periodically to make a backup.</p>
  </div>
 </details>
@@ -585,7 +663,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <small>Local map illustration only. No project or history entry is created.</small>
  </div>
 </details>
-<div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click anywhere on the map for Measure, Add Point, Weather or Copy Coordinates.</span></div><details class="accordion-tool tool-panel" id="panel-object">
+<div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click the map.</span></div><details class="accordion-tool tool-panel" id="panel-object">
     <summary class="accordion-trigger" aria-label="Expand or collapse Object settings">
       <span class="accordion-title"><span class="tool-index">01</span><span>Object settings</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
@@ -596,12 +674,6 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
  <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Unchecked by default. Keep it in the current session; next visit it moves into History. Check to keep it active and visible on future visits.</small></span></label>
  <div id="liveEditStatus" class="live-edit-status" role="status" hidden><b>LIVE EDITING</b><span>Name, color, buffer and startup setting save immediately. Only changes to the coordinate table require Update Polygon / Route.</span></div>
  <p class="tool-hint">Choose Polygon or Route after entering the coordinates in the editor below.</p></div>
-  </details><details class="accordion-tool tool-panel" id="panel-paste">
-    <summary class="accordion-trigger" aria-label="Expand or collapse Paste coordinates">
-      <span class="accordion-title"><span class="tool-index">02</span><span>Paste coordinates</span></span>
-      <span class="accordion-chevron" aria-hidden="true"></span>
-    </summary>
-    <div class="accordion-content"><textarea id="paste" dir="ltr" spellcheck="false" placeholder="A. 31°51.3′N 034°39.3′E&#10;B. 31°52.2′N 034°38.5′E"></textarea><button onclick="detect()">Detect</button><div id="detected" class="coordinate-detection-status muted" dir="ltr" role="status" aria-live="polite"></div></div>
   </details><details class="accordion-tool tool-panel" id="panel-points">
     <summary class="accordion-trigger" aria-label="Expand or collapse Coordinate editor">
       <span class="accordion-title"><span class="tool-index">03</span><span>Coordinate editor</span></span>
@@ -670,19 +742,19 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 </div>
 <button onclick="exportSrrReference()">Export regional GeoJSON (with colors)</button>
 <hr style="border:0;border-top:1px solid #3f586a;margin:10px 0">
-<h3>Additional Mediterranean official sources</h3>
+<details class="submenu"><summary>Additional Mediterranean official sources</summary>
 <p class="muted">France: Shom publishes open-licensed maritime SAR polygons (2019 source, 2026 catalogue). Italy: the Coast Guard's national maritime SAR plan defines its SRR. Neither is bundled as an unverified polygon.</p>
 <a href="https://www.data.gouv.fr/datasets/zones-de-recherches-et-secours-sar" target="_blank" rel="noopener noreferrer" style="color:#8cdbff">France · Shom SAR data (download GML/SHP)</a><br>
 <a href="https://www.mit.gov.it/sites/default/files/media/normativa/2021-03/PIANO%20SAR%20MARITTIMO%20NAZIONALE%20Ed.%202020_rev.pdf" target="_blank" rel="noopener noreferrer" style="color:#8cdbff">Italy · official maritime SAR plan</a>
 <p class="muted">Use "Import IMO GISIS GML" to add validated official polygon data. SAR boundaries can differ from airspace FIR boundaries.</p>
 <hr style="border:0;border-top:1px solid #3f586a;margin:10px 0">
-<h3>World coverage — available partial sources</h3>
+</details><details class="submenu"><summary>World coverage — partial sources</summary>
 <label><input type="checkbox" id="srrPacificToggle" onchange="toggleGlobalSrr('pacific',this.checked)"> South Pacific SRRs (AMSA / IMO dataset)</label><br>
 <label><input type="checkbox" id="srrCanadaToggle" onchange="toggleGlobalSrr('canada',this.checked)"> Canadian SAR regions (ArcGIS public dataset)</label>
 <p class="muted">These layers are NOT a complete world SAR map. Availability, coverage and licensing depend on each source. Both are loaded only when selected.</p>
 <div id="globalSrrColorspacific" class="muted"></div><div id="globalSrrColorscanada" class="muted"></div>
 <hr style="border:0;border-top:1px solid #3f586a;margin:10px 0">
-<h3>Verified external layers</h3>
+</details><details class="submenu"><summary>Verified external layers</summary>
 <button onclick="document.getElementById('srrImport').click()">Import GeoJSON</button>
 <button onclick="document.getElementById('srrGmlImport').click()">Import IMO GISIS GML</button>
 <input type="file" id="srrGmlImport" accept=".gml,.xml,application/gml+xml,application/xml,text/xml" hidden onchange="importSrrGML(event)">
@@ -693,7 +765,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
 <div id="importedSrrColors" class="muted"></div>
 <p class="muted"><a style="color:#91d9ff" href="https://www.imo.org/en/ourwork/safety/pages/globalsarplan.aspx" target="_blank" rel="noopener">IMO GISIS Global SAR Plan — authoritative verification</a></p>
 <div id="srrStatus" class="muted">Regional layer off. Line colors are stored in this browser.</div>
-<div id="globalSrrStatus" class="muted"></div></div>
+<div id="globalSrrStatus" class="muted"></div></details></div>
   </details></aside><div id="map"><div id="workspaceToast" class="workspace-toast" role="status" aria-live="polite"></div><div id="mapProjectSummary" aria-live="polite"><strong>0</strong> objects &nbsp;·&nbsp; <strong>0</strong> measurements saved</div><div id="israelIllustrationMapWarning" class="map-reference-warning" role="status">ISRAEL · ILLUSTRATIVE AREA — NOT AN OFFICIAL SAR BOUNDARY</div><div id="measurementEditPanel" class="measurement-edit-panel" role="region" aria-label="Edit saved measurement" hidden>
  <div class="edit-measure-eyebrow">MEASUREMENT EDIT MODE</div>
  <div id="measurementEditName" class="edit-measure-name"></div>
@@ -730,7 +802,7 @@ details[open]>.accordion-trigger .accordion-chevron{transform:rotate(225deg) tra
   <button class="danger" type="button" onclick="cancelMeasure()">× &nbsp;Cancel measurement</button>
  </div>
 </div></div></div><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script>
-const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map').setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
+const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
 L.control.layers({Street:street,Ocean:ocean,Topographic:topo,Satellite:sat},{'Marine seamarks':seamarks}).addTo(map);
@@ -1167,16 +1239,34 @@ function draw(){
   lists();
 }
 let workspaceToastTimer=null;
+function setMenuOpen(open,returnFocus=false){
+ const controls=$('controls'),toggle=$('menuToggle');
+ controls.hidden=!open;
+ toggle.setAttribute('aria-expanded',String(open));
+ document.body.classList.toggle('menu-collapsed',!open);
+ if(!open&&returnFocus)toggle.focus();
+}
+$('menuToggle').addEventListener('click',()=>setMenuOpen($('controls').hidden,true));
+$('menuClose').addEventListener('click',()=>setMenuOpen(false,true));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!event.defaultPrevented&&$('controls').contains(document.activeElement)){
+  event.preventDefault();setMenuOpen(false,true);
+ }
+});
+L.control.zoom({position:'topright'}).addTo(map);
 function revealAccordion(id,scroll=false){
  const panel=$(id);
  if(!panel)return;
+ setMenuOpen(true);
  panel.open=true;
  if(scroll)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function revealSavedWorkspace(scroll=true){
  const workspace=$('workspace');
  if(!workspace)return;
+ setMenuOpen(true);
  workspace.open=true;
+ workspace.querySelectorAll('.submenu').forEach(section=>section.open=true);
  if(scroll)workspace.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function notifyWorkspace(message){
@@ -2186,6 +2276,7 @@ function syncDriftPreviewControls(){
  }
  const p=overlay.plan;
  if(overlay.newlyCreated){
+  setMenuOpen(true);
   panel.open=true;
   overlay.newlyCreated=false;
   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
