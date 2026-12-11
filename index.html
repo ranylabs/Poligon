@@ -645,6 +645,19 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #controls .saved-card.workspace-selected .saved-card-name{color:#d6fbff}
 #controls .saved-card{scroll-margin-top:145px}
 #controls .plot-main-button:disabled{opacity:.35;cursor:not-allowed;filter:saturate(.3)}
+
+/* Compact cards: actions stay readable; persistence preference lives in the footer. */
+#controls .saved-card-main{min-height:50px;padding:8px 8px 6px 11px}
+#controls .saved-card-meta{margin-top:2px}
+#controls .saved-card-controls{padding:4px 7px 4px 10px;gap:3px;min-height:40px}
+#controls .saved-card-controls button{min-height:32px;padding:5px}
+#controls .saved-card-controls button.card-danger{margin-left:auto;width:32px;height:32px;min-width:32px;padding:6px;justify-content:center;flex:0 0 32px}
+#controls .saved-card-footer{padding:0 10px 4px 12px;background:#132f3c}
+#controls .saved-card-footer .saved-card-autoload{margin:0;min-height:26px;font-size:10px;gap:6px;width:fit-content}
+#controls .saved-card-footer .saved-card-autoload input{width:15px;height:15px}
+#controls .saved-card-measure .saved-card-footer{background:#2a2a2c}
+#controls .history-items .saved-card-footer{background:#182c39}
+#controls .saved-card-controls button:focus-visible,#controls .saved-card-autoload:focus-within{outline:2px solid #63e3f0;outline-offset:1px}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1497,6 +1510,7 @@ function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=fa
  const title=document.createElement('div');title.className='saved-card-name';title.textContent=name;
  const meta=document.createElement('div');meta.className='saved-card-meta';meta.textContent=detail;
  content.append(title,meta);
+ let visitPreference=null;
  if(autoLoad!==null){
    const label=document.createElement('label');label.className='saved-card-autoload';
    label.title='Show on the map every time this browser opens Poligon. Unchecking affects the next visit.';
@@ -1504,15 +1518,25 @@ function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=fa
    const span=document.createElement('span');span.textContent='Show on every visit';
    label.append(cb,span);cb.addEventListener('click',ev=>ev.stopPropagation());
    cb.addEventListener('change',ev=>{ev.stopPropagation();onAutoLoad?.(cb.checked)});
-   content.appendChild(label);
+   visitPreference=label;
  }
  const badge=document.createElement('span');badge.className='saved-card-type';badge.textContent=hidden?'HIDDEN':type.toUpperCase();
  main.append(icon,content,badge);
  const toolbar=document.createElement('div');toolbar.className='saved-card-controls';toolbar.setAttribute('aria-label','Actions for '+name);
  for(const action of actions){
-  toolbar.appendChild(workspaceButton(action.label,action.click,{danger:action.danger,title:action.title}));
+  const button=workspaceButton(action.label,action.click,{danger:action.danger,title:action.title});
+  if(action.danger){
+   const description=(action.label.includes('forever')?'Delete forever':'Delete')+': '+name;
+   button.title=description;button.setAttribute('aria-label',description);
+   button.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
+  }
+  toolbar.appendChild(button);
  }
  card.append(main,toolbar);
+ if(visitPreference){
+  const footer=document.createElement('div');footer.className='saved-card-footer';
+  footer.appendChild(visitPreference);card.appendChild(footer);
+ }
  return card;
 }
 /* Current workspace contains session-active items; archive is a separately collapsed history. */
