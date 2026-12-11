@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Poligon storage checks</title>
+<style>body{font:16px/1.7 system-ui;max-width:920px;margin:30px;background:#102534;color:#d8f1f9}.pass{color:#8fefb7}.fail{color:#ffac9a}</style>
+<h1>Poligon storage checks</h1><p id="summary">Running checks against temporary test databases…</p><ol id="results"></ol>
+<script src="../project-storage.js"></script><script>
+(async()=>{
+ let passed=0,failed=0;
+ const runId='poligon-disposable-qa-'+Date.now();
+ function memory(initial){const data=new Map(initial||[]);return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v))};}
+ function assert(condition,message){if(!condition)throw Error(message);}
+ const brokenIDB={open(){throw Error('Simulated IndexedDB failure')}};
+ const seed=JSON.stringify({objects:[{name:'Legacy polygon',points:[[32,34],[33,34],[33,35]],autoLoad:true}],measures:[{name:'Legacy measurement',points:[[32,34],[33,35]]}]});
+ async function test(name,fn){const li=document.createElement('li');try{await fn();passed++;li.className='pass';li.textContent='PASS — '+name}catch(e){failed++;li.className='fail';li.textContent='FAIL — '+name+': '+e.message}document.getElementById('results').append(li)}
+ await test('Legacy Workspace and History migrate without modifying the original copy',async()=>{
+  const basic=memory([['poligon-v1',seed]]),store=createPoligonProjectStore({dbName:runId+'-migration',localStorage:basic});
+  assert((await store.load()).raw===seed,'Legacy data not loaded');
+  const outcome=await store.save(JSON.parse(seed));assert(outcome.backend==='IndexedDB','Not extended storage');
+  assert(basic.getItem('poligon-v1')===seed,'Legacy recovery copy changed');
+  const restored=JSON.parse((await createPoligonProjectStore({dbName:runId+'-migration',localStorage:basic}).load()).raw);
+  assert(restored.objects.length===1&&restored.measures.length===1,'Records missing');
+ });
+ await test('A full localStorage does not prevent verified IndexedDB saving',async()=>{
+  const full={getItem:()=>seed,setItem(){throw new DOMException('Full','QuotaExceededError')}};
+  const store=createPoligonProjectStore({dbName:runId+'-quota',localStorage:full});
+  const result=await store.save({objects:[{name:'New item'}],measures:[]});
+  assert(result.backend==='IndexedDB','Quota prevented saving');
+  assert(JSON.parse((await store.load()).raw).objects[0].name==='New item','Save not restored');
+ });
+ await test('Rapid writes are serialized and restore the latest edit',async()=>{
+  const store=createPoligonProjectStore({dbName:runId+'-rapid',localStorage:memory()});
+  await Promise.all(Array.from({length:12},(_,i)=>store.save({objects:[{name:'Edit '+i}],measures:[]})));
+  assert(JSON.parse((await store.load()).raw).objects[0].name==='Edit 11','Stale write won');
+ });
+ await test('Basic storage fallback works if IndexedDB is unavailable',async()=>{
+  const store=createPoligonProjectStore({dbName:runId+'-fallback',indexedDB:brokenIDB,localStorage:memory()});
+  const result=await store.save(JSON.parse(seed));assert(result.backend==='localStorage','No fallback');
+  assert(JSON.parse((await store.load()).raw).objects.length===1,'Fallback did not persist');
+ });
+ await test('A newer fallback copy wins over an older extended copy after recovery',async()=>{
+  const basic=memory(),dbName=runId+'-recovery';
+  const first=createPoligonProjectStore({dbName,localStorage:basic});await first.save({objects:[{name:'Old'}],measures:[]});
+  const fallback=createPoligonProjectStore({dbName,localStorage:basic,indexedDB:brokenIDB});await fallback.load();
+  await fallback.save({objects:[{name:'Newest'}],measures:[]});
+  const reloaded=await createPoligonProjectStore({dbName,localStorage:basic}).load();
+  assert(JSON.parse(reloaded.raw).objects[0].name==='Newest','Older database copy won');
+ });
+ await test('Both storage failures reject the save and retain the old copy',async()=>{
+  const basic={getItem:()=>seed,setItem(){throw Error('Simulated full basic storage')}};
+  const store=createPoligonProjectStore({dbName:runId+'-bothfail',localStorage:basic,indexedDB:brokenIDB});
+  let rejected=false;try{await store.save({objects:[],measures:[]})}catch{rejected=true}
+  assert(rejected,'Failed save reported success');assert(basic.getItem('poligon-v1')===seed,'Old copy changed');
+ });
+ await test('Projects above 5 MB survive an extended-storage round trip',async()=>{
+  const basic=memory([['poligon-v1',seed]]),store=createPoligonProjectStore({dbName:runId+'-large',localStorage:basic});
+  const notes='x'.repeat(6*1024*1024);await store.save({objects:[{name:'Large project',notes}],measures:[]});
+  assert(JSON.parse((await store.load()).raw).objects[0].notes.length===notes.length,'Large data lost');
+  assert(basic.getItem('poligon-v1')===seed,'Large save touched legacy copy');
+ });
+ await test('Unreadable original content is returned intact for recovery, never silently erased',async()=>{
+  const damaged='{not valid JSON',basic=memory([['poligon-v1',damaged]]);
+  const store=createPoligonProjectStore({dbName:runId+'-damaged',localStorage:basic});
+  assert((await store.load()).raw===damaged,'Original corrupted record was not preserved');
+  assert(basic.getItem('poligon-v1')===damaged,'Load overwrote the original');
+ });
+ document.getElementById('summary').textContent=passed+' passed · '+failed+' failed';
+})();
+</script></html>
