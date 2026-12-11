@@ -550,14 +550,14 @@ body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(10
 
 
 /* Tool chooser and tool content are separate surfaces, with only one content panel visible. */
-#toolMenu{position:absolute;z-index:1250;top:62px;left:12px;width:235px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 115px);overflow:auto;padding:8px;background:#102b3ff5;border:1px solid #427286;border-radius:12px;box-shadow:0 10px 30px #04152266;backdrop-filter:blur(15px)}
+#toolMenu{position:absolute;z-index:1250;top:62px;left:12px;width:max-content;max-width:calc(100vw - 24px);max-height:calc(100dvh - 115px);overflow-y:auto;overflow-x:hidden;padding:3px 5px 5px 2px;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;pointer-events:none;scrollbar-width:thin;scrollbar-color:#416779 transparent}
 #toolMenu[hidden]{display:none!important}
 #toolMenu button[hidden]{display:none!important}
-.tool-menu-heading{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8fc4d6;padding:7px 9px 9px}
-#toolMenu button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;text-align:left;margin:2px 0;padding:10px;border:1px solid transparent;background:transparent;color:#d4e9f4;font-size:12px;font-weight:650;min-height:37px}
-#toolMenu button:hover,#toolMenu button:focus-visible{background:#24516a;border-color:#4e91aa}
-#toolMenu button[aria-current=true]{background:#1d4b5c;color:#9cf1ed;border-color:#408894}
-#toolMenu .menu-arrow{color:#7db7c8;font-size:17px;line-height:1}
+#toolMenuItems{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#toolMenu button{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;text-align:left;margin:0;padding:8px 13px;border:1px solid #57798c70;border-radius:22px;background:#102b3fd9;color:#f0f8fc;font-size:12px;font-weight:700;line-height:1.4;min-height:35px;box-shadow:0 2px 7px #081c3740;backdrop-filter:blur(5px);pointer-events:auto;white-space:normal}
+#toolMenu button:hover,#toolMenu button:focus-visible{background:#24516aef;border-color:#80cbdc;box-shadow:0 2px 9px #071d4166}
+#toolMenu button[aria-current=true]{background:#164957ed;color:#b1fff5;border-color:#72c5c6}
+#toolMenu .menu-arrow{display:none}
 #menuToggle .menu-disclosure{font-size:10px;color:#a0d5df;transition:transform .15s}
 #menuToggle[aria-expanded=true] .menu-disclosure{transform:rotate(180deg)}
 #controls{width:320px;max-height:calc(100dvh - 112px);padding-bottom:4px}
@@ -583,9 +583,17 @@ body.storage-issue #mapProjectSummary,body.storage-saving #mapProjectSummary{dis
 .storage-warning .storage-warning-actions button{font-size:11px;min-height:33px;padding:6px 9px}
 #storageLoading{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;background:#0a2033e8;color:#dcf4ff;font:14px system-ui}
 #storageLoading[hidden]{display:none}
-@media(max-width:750px){#controls{width:300px}#toolMenu{width:235px}#storageStatusButton{left:139px;font-size:10px;padding:7px 9px}#menuToggle{padding-right:10px}#mapProjectSummary{left:139px;max-width:calc(100vw - 192px)}}
+@media(max-width:750px){#controls{width:300px}#toolMenu{width:max-content}#storageStatusButton{left:139px;font-size:10px;padding:7px 9px}#menuToggle{padding-right:10px}#mapProjectSummary{left:139px;max-width:calc(100vw - 192px)}}
 
-</style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div class="tool-menu-heading">CHOOSE A TOOL</div><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
+
+/* Object identity and geometry belong in the same editing surface. */
+#controls .object-editor-settings{padding:0 0 8px}
+#controls .editor-section-title{font-size:10px;font-weight:800;letter-spacing:.09em;color:#92bfcd;margin:0 0 8px}
+#controls .coordinates-section-title{padding-top:12px;border-top:1px solid #34576b;margin-top:5px}
+#controls .object-editor-settings .autoload-setting{margin:10px 0 4px}
+#controls .object-editor-settings .autoload-setting small{font-size:10px;line-height:1.5}
+#controls .object-editor-settings .live-edit-status{margin:8px 0 2px;padding:8px;font-size:10.5px;line-height:1.5}
+</style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button">‹ All tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
   <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close tool" title="Close tool">×</button>
@@ -708,24 +716,18 @@ body.storage-issue #mapProjectSummary,body.storage-saving #mapProjectSummary{dis
   <small>Local map illustration only. No project or history entry is created.</small>
  </div>
 </details>
-<div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click the map.</span></div><details class="accordion-tool tool-panel" id="panel-object">
-    <summary class="accordion-trigger" aria-label="Expand or collapse Object settings">
-      <span class="accordion-title"><span class="tool-index">01</span><span>Object settings</span></span>
+<div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click the map.</span></div><details class="accordion-tool tool-panel" id="panel-points">
+    <summary class="accordion-trigger" aria-label="Expand or collapse Object and coordinate editor">
+      <span class="accordion-title"><span class="tool-index">03</span><span>Object &amp; coordinates</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
     <div class="accordion-content">
+ <div id="panel-object" class="object-editor-settings"><h3 class="editor-section-title">OBJECT DETAILS</h3>
  <label for="name">Object name</label><input id="name" placeholder="Object name" style="width:100%" maxlength="120">
  <div class="row" style="margin-top:9px"><label>Color <input id="color" type="color" value="#2da6e9"></label><label>Buffer NM <input id="buffer" type="number" min="0" step=".1" value="0" style="width:78px"></label></div>
- <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Unchecked by default. Keep it in the current session; next visit it moves into History. Check to keep it active and visible on future visits.</small></span></label>
- <div id="liveEditStatus" class="live-edit-status" role="status" hidden><b>LIVE EDITING</b><span>Name, color, buffer and startup setting save immediately. Only changes to the coordinate table require Update Polygon / Route.</span></div>
- <button type="button" class="tool-switch" onclick="openToolPanel('panel-points')">Edit coordinates →</button><p class="tool-hint">Choose Polygon or Route in the Coordinate editor.</p></div>
-  </details><details class="accordion-tool tool-panel" id="panel-points">
-    <summary class="accordion-trigger" aria-label="Expand or collapse Coordinate editor">
-      <span class="accordion-title"><span class="tool-index">03</span><span>Coordinate editor</span></span>
-      <span class="accordion-chevron" aria-hidden="true"></span>
-    </summary>
-    <div class="accordion-content">
- <button type="button" class="tool-switch" onclick="openToolPanel('panel-object')">Object name &amp; settings →</button><div id="points"></div>
+ <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Keep visible on future visits; otherwise it moves to History on refresh.</small></span></label>
+ <div id="liveEditStatus" class="live-edit-status" role="status" hidden><b>LIVE EDITING</b><span>Object details save automatically. Use Update to apply coordinate edits.</span></div>
+ </div><h3 class="editor-section-title coordinates-section-title">COORDINATES</h3><div id="points"></div>
  <div class="point-editor-actions">
   <button onclick="addPoint()">+ Add coordinate</button>
   <button id="addbtn" onclick="toggleMode('add')">+ From map</button>
@@ -1155,7 +1157,7 @@ function beginEditObject(index){
  $('points').replaceChildren();
  o.points.forEach(p=>addPoint(ddm(p[0],'lat'),ddm(p[1],'lon')));
  updatePlotChoices();
- revealAccordion('panel-object',false);
+ revealAccordion('panel-points',false);
  $('name').focus();$('name').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function updateEditedProperties(){
@@ -1289,8 +1291,8 @@ function draw(){
 }
 let workspaceToastTimer=null;
 const TOOL_PANELS=[
- ['panel-paste','Paste Coordinates'],['panel-points','Coordinate editor'],
- ['panel-object','Object settings'],['workspace','Your Workspace'],['history','History / Archive'],
+ ['panel-paste','Paste Coordinates'],['panel-points','Object & coordinates'],
+ ['workspace','Your Workspace'],['history','History / Archive'],
  ['panel-measure','Measure distance'],['panel-weather','Marine weather'],
  ['panel-project','Project files'],['panel-regions','Search & Rescue Regions'],
  ['driftWorkspace','Drift preview'],['panel-storage','Storage & backup']
@@ -1316,6 +1318,7 @@ function setMenuOpen(open,returnFocus=false){
  if(!open&&returnFocus)$('menuToggle').focus();
 }
 function openToolPanel(id,focus=false){
+ if(id==='panel-object')id='panel-points';
  const panel=$(id);if(!panel||panel.hidden)return;
  activeTool=id;
  for(const [toolId,title] of TOOL_PANELS){
