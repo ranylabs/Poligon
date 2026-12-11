@@ -658,7 +658,15 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #controls .saved-card-measure .saved-card-footer{background:#2a2a2c}
 #controls .history-items .saved-card-footer{background:#182c39}
 #controls .saved-card-controls button:focus-visible,#controls .saved-card-autoload:focus-within{outline:2px solid #63e3f0;outline-offset:1px}
-</style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
+
+.project-file-actions{display:flex;flex-wrap:wrap;gap:6px}
+#controls .project-file-actions button{flex:1;min-width:110px;margin:0;min-height:36px}
+#controls .project-files-content>p{margin:7px 0 14px;line-height:1.5}
+#controls .project-storage{margin-top:12px;border-top:1px solid #395f72;padding-top:8px}
+#controls .project-storage>summary{font-size:11px;color:#a6c5d4;padding:10px 3px;cursor:pointer}
+#controls #kmlImportStatus{padding:9px;background:#163e4c;border:1px solid #3a7c8e;border-radius:6px;color:#c8f4ed;overflow-wrap:anywhere}
+#controls #kmlImportStatus.import-error{color:#ffccac;border-color:#b08452}
+</style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
   <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close tool" title="Close tool">×</button>
@@ -667,22 +675,6 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <button type="button" class="workspace-measure-jump" onclick="showWorkspaceSection('measurement')">Measurements <span id="workspaceMeasureShortcutCount">0</span></button>
  <button type="button" onclick="fitAll()">Fit all</button>
 </div></div>
-<details id="panel-storage" class="tool-panel accordion-tool">
- <summary class="accordion-trigger">Storage &amp; backup</summary>
- <div class="accordion-content">
-  <div id="storageWarning" class="storage-warning">
-   <p id="storageWarningText" class="storage-message" role="status" aria-live="polite">Loading saved project…</p>
-   <div class="storage-warning-actions">
-    <button id="retrySave" type="button" onclick="retryProjectSave()">Retry save</button>
-    <button type="button" onclick="exportJSON()">Export current project</button>
-    <button type="button" onclick="downloadStoredRecoveryJSON()">Export original data</button>
-   </div>
-   <details id="storageTechnicalDetails" class="submenu" hidden><summary>Technical details</summary><p id="storageTechnical"></p></details>
-  </div>
-  <p id="storageInfo"></p><p id="backupNote" role="status"></p>
-  <p class="muted">Export downloads a backup file. It does not free browser space or repair a failed save. Projects use extended browser storage when available; the old basic-storage copy is retained. Do not clear browser site data to resolve this warning.</p>
- </div>
-</details>
 <details class="accordion-tool tool-panel" id="panel-paste" open>
     <summary class="accordion-trigger" aria-label="Expand or collapse Paste coordinates">
       <span class="accordion-title"><span class="tool-index">02</span><span>Paste Coordinates</span></span>
@@ -840,7 +832,33 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
       <span class="accordion-title"><span class="tool-index">06</span><span>Project files</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="accordion-content"><button onclick="exportKML()">Export KML</button><button onclick="exportJSON()">Save JSON</button><button onclick="document.getElementById('load').click()">Load JSON</button><input type="file" id="load" accept=".json" hidden onchange="importJSON(event)"><button onclick="fitAll()">Fit all</button><button onclick="deleteAll()">Archive all active objects</button><p class="muted">Auto-saved on this browser only.</p></div>
+    <div class="accordion-content project-files-content">
+     <div class="project-file-actions"><button onclick="exportKML()">Export KML</button><button onclick="document.getElementById('loadKml').click()">Import KML</button></div>
+     <p class="muted">KML adds points, routes and polygons to your current Workspace.</p>
+     <input type="file" id="loadKml" accept=".kml,application/vnd.google-earth.kml+xml" hidden onchange="importKML(event)">
+     <p id="kmlImportStatus" class="muted" role="status" aria-live="polite" hidden></p>
+     <div class="project-file-actions"><button onclick="exportJSON()">Save JSON</button><button onclick="document.getElementById('load').click()">Load JSON</button></div>
+     <p class="muted">JSON saves or restores the complete project, including History.</p>
+     <input type="file" id="load" accept=".json" hidden onchange="importJSON(event)">
+     <div class="project-file-actions"><button onclick="fitAll()">Fit all</button><button onclick="deleteAll()">Archive all active objects</button></div>
+     <p class="muted">Your work is saved automatically on this device.</p>
+<details id="panel-storage" class="submenu project-storage">
+ <summary>Saving on this device · details</summary>
+ <div class="accordion-content">
+  <div id="storageWarning" class="storage-warning">
+   <p id="storageWarningText" class="storage-message" role="status" aria-live="polite">Loading saved project…</p>
+   <div class="storage-warning-actions">
+    <button id="retrySave" type="button" onclick="retryProjectSave()">Retry save</button>
+    <button type="button" onclick="exportJSON()">Export current project</button>
+    <button type="button" onclick="downloadStoredRecoveryJSON()">Export original data</button>
+   </div>
+   <details id="storageTechnicalDetails" class="submenu" hidden><summary>Technical details</summary><p id="storageTechnical"></p></details>
+  </div>
+  <p id="storageInfo"></p><p id="backupNote" role="status"></p>
+  <p class="muted">Save JSON downloads a full backup, including History. Browser saving keeps your work on this device. A downloaded backup does not repair a failed browser save.</p>
+ </div>
+</details>
+    </div>
   </details><details class="accordion-tool tool-panel" id="panel-regions">
     <summary class="accordion-trigger" aria-label="Expand or collapse Search & Rescue Regions">
       <span class="accordion-title"><span class="tool-index">07</span><span>Search & Rescue Regions</span></span>
@@ -923,7 +941,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <div class="kml-actions"><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
  <div id="kmlExportList"></div><div id="kmlExportError" role="alert"></div>
  <div class="kml-footer"><span id="kmlExportCount" role="status" aria-live="polite"></span><div><button type="button" onclick="document.getElementById('kmlExportDialog').close()">Cancel</button><button id="kmlExportConfirm" type="button" onclick="confirmKmlExport()">Download KML</button></div></div>
-</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script>
+</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script>
 const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
@@ -1387,7 +1405,7 @@ const TOOL_PANELS=[
  ['workspace','Your Workspace'],['history','History / Archive'],
  ['panel-measure','Measure distance'],['panel-weather','Marine weather'],
  ['panel-project','Project files'],['panel-regions','Search & Rescue Regions'],
- ['driftWorkspace','Drift preview'],['panel-storage','Storage & backup']
+ ['driftWorkspace','Drift preview']
 ];
 const pinnedToolsQuery=window.matchMedia('(min-width:900px)');
 let activeTool='panel-paste';
@@ -2222,9 +2240,14 @@ function updateStorageInfo(){
  $('storageInfo').textContent='Current project: '+(size/1024).toFixed(1)+' KB · '+
   (storageBackend==='IndexedDB'?'Extended browser storage':storageBackend==='localStorage'?'Basic browser storage':'Storage not yet verified')+'. Workspace and History are included.';
 }
+function openProjectStorage(){
+ openToolPanel('panel-project');$('panel-storage').open=true;
+ requestAnimationFrame(()=>scrollWorkspaceTo($('panel-storage')));
+}
 function showStorageWarning(message,technical=''){
  const failed=!!message;
  $('storageWarning').classList.toggle('has-error',failed);
+ if(failed)$('panel-storage').open=true;
  $('storageWarningText').textContent=message||'Saved on this device.';
  $('storageTechnical').textContent=technical;
  $('storageTechnicalDetails').hidden=!technical;
@@ -2368,6 +2391,23 @@ function normalizeProjectMeasures(data){
   return {...m,points,name:String(m.name||'Measurement').slice(0,120),
    autoLoad:m.autoLoad===true,archived:m.archived===true,visible:m.visible!==false};
  });
+}
+async function importKML(event){
+ const input=event.target,file=input.files?.[0];if(!file)return;
+ const status=$('kmlImportStatus');status.hidden=false;status.textContent='Importing '+file.name+'…';
+ try{
+  if(file.size>5*1024*1024)throw Error('Maximum KML file size is 5 MB.');
+  const result=parsePoligonKML(await file.text(),file.name);
+  if(measurementEdit||mode)throw Error('Finish or cancel the current map action before importing KML.');
+  objects.push(...result.objects);
+  const persisted=await save();draw();zoom(result.objects.flatMap(o=>o.points));
+  status.textContent='Added '+result.objects.length+' object'+(result.objects.length===1?'':'s')+' from '+file.name+'. '+
+   (persisted?'Saved on this device.':'Browser saving failed. Save JSON before refreshing.')+
+   (result.warnings.length?' '+result.warnings.join(' '):'');
+  status.classList.toggle('import-error',!persisted);
+  notifyWorkspace(persisted?'KML imported · '+result.objects.length+' objects added to Workspace':'KML imported but NOT SAVED locally — Save JSON before refreshing.');
+ }catch(error){status.textContent='KML not imported: '+error.message;status.classList.add('import-error')}
+ finally{input.value=''}
 }
 function importJSON(e){
  const file=e.target.files?.[0];if(!file)return;
