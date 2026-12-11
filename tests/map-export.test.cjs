@@ -16,7 +16,14 @@ const polygon={name:'Area & <A> "quoted"',type:'Polygon',points:[[32,34],[33,34]
 const hidden={name:'Hidden point',type:'Point',points:[[32,35]],visible:false};
 const archived={name:'Old point',type:'Point',points:[[32,36]],archived:true,visible:true};
 const measurement={name:'Saved distance',points:[[32,34],[32,35]],visible:true};
-const entries=ctx.poligonKmlEntries([polygon,hidden,archived,...scenario],[measurement]);
+const hiddenMeasure={name:'Hidden measurement',points:[[32,34],[32,36]],visible:false};
+const archivedMeasure={name:'Old measurement',points:[[32,34],[32,37]],archived:true};
+const entries=ctx.poligonKmlEntries([polygon,hidden,archived,...scenario],[measurement,hiddenMeasure,archivedMeasure]);
+assert.equal(entries.length,7);
+assert.ok(entries.every(x=>!x.archived&&x.visible!==false&&x.selected));
+assert.ok(!entries.some(x=>['Hidden point','Old point','Hidden measurement','Old measurement'].includes(x.name)));
+assert.equal(entries.at(-1).exportId,'measurement-0');
+assert.equal(ctx.poligonKmlEntries([hidden,archived],[hiddenMeasure,archivedMeasure]).length,0);
 assert.equal(entries.filter(x=>x.selected).length,7);
 const xml=ctx.buildPoligonKML(entries.filter(x=>x.selected));
 assert.equal((xml.match(/<Placemark>/g)||[]).length,7);
