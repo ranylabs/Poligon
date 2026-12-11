@@ -548,19 +548,64 @@ body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(10
 }
 @media(prefers-reduced-motion:reduce){#controls .submenu>summary::before{transition:none}}
 
-</style></head><body><div id="app"><button id="menuToggle" type="button" aria-controls="controls" aria-expanded="true" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span></button><aside id="controls" aria-label="Poligon controls"><div class="app-brand">
+
+/* Tool chooser and tool content are separate surfaces, with only one content panel visible. */
+#toolMenu{position:absolute;z-index:1250;top:62px;left:12px;width:235px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 115px);overflow:auto;padding:8px;background:#102b3ff5;border:1px solid #427286;border-radius:12px;box-shadow:0 10px 30px #04152266;backdrop-filter:blur(15px)}
+#toolMenu[hidden]{display:none!important}
+#toolMenu button[hidden]{display:none!important}
+.tool-menu-heading{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8fc4d6;padding:7px 9px 9px}
+#toolMenu button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;text-align:left;margin:2px 0;padding:10px;border:1px solid transparent;background:transparent;color:#d4e9f4;font-size:12px;font-weight:650;min-height:37px}
+#toolMenu button:hover,#toolMenu button:focus-visible{background:#24516a;border-color:#4e91aa}
+#toolMenu button[aria-current=true]{background:#1d4b5c;color:#9cf1ed;border-color:#408894}
+#toolMenu .menu-arrow{color:#7db7c8;font-size:17px;line-height:1}
+#menuToggle .menu-disclosure{font-size:10px;color:#a0d5df;transition:transform .15s}
+#menuToggle[aria-expanded=true] .menu-disclosure{transform:rotate(180deg)}
+#controls{width:320px;max-height:calc(100dvh - 112px);padding-bottom:4px}
+#controls>details:not(.active-tool),#controls>.tool-divider,#controls>.context-discovery-hint{display:none!important}
+#controls>details.active-tool{display:block;margin:0;border:none;background:transparent;border-radius:0}
+#controls>details.active-tool>.accordion-trigger{display:none}
+#controls .app-brand{margin-bottom:0;position:sticky;top:0;z-index:2}
+#controls .brand-logo{display:none}
+#controls .brand-copy{min-width:0}
+#toolPanelTitle{font-size:13px;font-weight:800;color:#e3f4fc;line-height:1.4}
+#toolBack{display:flex;align-items:center;gap:5px;margin:4px 0 0;padding:0;background:transparent;color:#80cbd8;font-size:10px;min-height:24px}
+#controls .active-tool>.accordion-content{padding:12px 5px 8px}
+#controls .tool-panel textarea{height:130px}
+#controls .tool-switch{font-size:11px;margin:3px 0 9px;background:#204b5e;color:#bde7f3;border:1px solid #47798c}
+#storageStatusButton{position:absolute;z-index:1202;top:15px;left:139px;border:1px solid #b58746;border-radius:18px;padding:7px 11px;margin:0;font-size:11px;font-weight:750;background:#48341beF;color:#ffe0ac;max-width:calc(100vw - 204px)}
+#storageStatusButton[hidden]{display:none}
+body.storage-issue #mapProjectSummary,body.storage-saving #mapProjectSummary{display:none}
+#controls .storage-warning{margin:0;padding:9px;background:#143747;border:1px solid #36677b;border-left-width:3px;border-radius:8px;box-shadow:none;color:#d8edf5}
+#controls .storage-warning.has-error{border-color:#b8874f;background:#3b2c20;color:#ffe2b7}
+.storage-message{font-size:12px;line-height:1.6;margin:0 0 10px}
+#storageTechnical{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.6 ui-monospace,monospace;color:#d9c3a1}
+#storageInfo,#backupNote{font-size:11px;color:#aac5d3;line-height:1.6;margin:9px 0}
+.storage-warning .storage-warning-actions button{font-size:11px;min-height:33px;padding:6px 9px}
+#storageLoading{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;background:#0a2033e8;color:#dcf4ff;font:14px system-ui}
+#storageLoading[hidden]{display:none}
+@media(max-width:750px){#controls{width:300px}#toolMenu{width:235px}#storageStatusButton{left:139px;font-size:10px;padding:7px 9px}#menuToggle{padding-right:10px}#mapProjectSummary{left:139px;max-width:calc(100vw - 192px)}}
+
+</style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div class="tool-menu-heading">CHOOSE A TOOL</div><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openToolPanel('panel-storage')" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
-  <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div class="brand-title">POLIGON <span>Mapper</span></div><div class="brand-subtitle">Geospatial planning workspace</div></div>
-  <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close menu" title="Close menu">×</button>
+  <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button">‹ All tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
+  <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close tool" title="Close tool">×</button>
 </div>
-<div id="storageWarning" class="storage-warning" role="alert" hidden>
- <div class="storage-warning-title">⚠ SAVED DATA NEEDS ATTENTION</div>
- <div id="storageWarningText" class="storage-warning-text"></div>
- <div class="storage-warning-actions">
-  <button type="button" onclick="exportJSON()">Export current project</button>
-  <button type="button" onclick="downloadStoredRecoveryJSON()">Export original data</button>
+<details id="panel-storage" class="tool-panel accordion-tool">
+ <summary class="accordion-trigger">Storage &amp; backup</summary>
+ <div class="accordion-content">
+  <div id="storageWarning" class="storage-warning">
+   <p id="storageWarningText" class="storage-message" role="status" aria-live="polite">Loading saved project…</p>
+   <div class="storage-warning-actions">
+    <button id="retrySave" type="button" onclick="retryProjectSave()">Retry save</button>
+    <button type="button" onclick="exportJSON()">Export current project</button>
+    <button type="button" onclick="downloadStoredRecoveryJSON()">Export original data</button>
+   </div>
+   <details id="storageTechnicalDetails" class="submenu" hidden><summary>Technical details</summary><p id="storageTechnical"></p></details>
+  </div>
+  <p id="storageInfo"></p><p id="backupNote" role="status"></p>
+  <p class="muted">Export downloads a backup file. It does not free browser space or repair a failed save. Projects use extended browser storage when available; the old basic-storage copy is retained. Do not clear browser site data to resolve this warning.</p>
  </div>
-</div>
+</details>
 <details class="accordion-tool tool-panel" id="panel-paste" open>
     <summary class="accordion-trigger" aria-label="Expand or collapse Paste coordinates">
       <span class="accordion-title"><span class="tool-index">02</span><span>Paste Coordinates</span></span>
@@ -673,14 +718,14 @@ body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(10
  <div class="row" style="margin-top:9px"><label>Color <input id="color" type="color" value="#2da6e9"></label><label>Buffer NM <input id="buffer" type="number" min="0" step=".1" value="0" style="width:78px"></label></div>
  <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Unchecked by default. Keep it in the current session; next visit it moves into History. Check to keep it active and visible on future visits.</small></span></label>
  <div id="liveEditStatus" class="live-edit-status" role="status" hidden><b>LIVE EDITING</b><span>Name, color, buffer and startup setting save immediately. Only changes to the coordinate table require Update Polygon / Route.</span></div>
- <p class="tool-hint">Choose Polygon or Route after entering the coordinates in the editor below.</p></div>
+ <button type="button" class="tool-switch" onclick="openToolPanel('panel-points')">Edit coordinates →</button><p class="tool-hint">Choose Polygon or Route in the Coordinate editor.</p></div>
   </details><details class="accordion-tool tool-panel" id="panel-points">
     <summary class="accordion-trigger" aria-label="Expand or collapse Coordinate editor">
       <span class="accordion-title"><span class="tool-index">03</span><span>Coordinate editor</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
     <div class="accordion-content">
- <div id="points"></div>
+ <button type="button" class="tool-switch" onclick="openToolPanel('panel-object')">Object name &amp; settings →</button><div id="points"></div>
  <div class="point-editor-actions">
   <button onclick="addPoint()">+ Add coordinate</button>
   <button id="addbtn" onclick="toggleMode('add')">+ From map</button>
@@ -705,7 +750,7 @@ body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(10
   </div>
  </div>
  <button class="quiet-action" onclick="resetEditor()">Clear editor</button>
- <p class="tool-hint">Saved objects appear in <b>Your Workspace</b> above. Polygons close automatically; routes remain open.</p>
+ <p class="tool-hint">Saved objects appear in <b>Your Workspace</b> in Menu. Polygons close automatically; routes remain open.</p>
  </div>
   </details><details class="accordion-tool tool-panel measure-tool" id="panel-measure">
     <summary class="accordion-trigger" aria-label="Expand or collapse Measure distance · NM / °T">
@@ -801,7 +846,7 @@ body.menu-collapsed .map-reference-warning{left:12px;max-width:min(510px,calc(10
   <button id="measureMenuUndo" type="button" onclick="undoMeasurePoint()">↶ &nbsp;Undo last point</button>
   <button class="danger" type="button" onclick="cancelMeasure()">× &nbsp;Cancel measurement</button>
  </div>
-</div></div></div><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script>
+</div></div></div><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script>
 const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
@@ -1110,10 +1155,10 @@ function beginEditObject(index){
  $('points').replaceChildren();
  o.points.forEach(p=>addPoint(ddm(p[0],'lat'),ddm(p[1],'lon')));
  updatePlotChoices();
- revealAccordion('panel-object',false);revealAccordion('panel-points',false);
+ revealAccordion('panel-object',false);
  $('name').focus();$('name').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function updateEditedProperties(){
+async function updateEditedProperties(){
  if(editing<0||!objects[editing])return;
  const o=objects[editing];
  o.name=$('name').value.trim()||'Untitled '+o.type;
@@ -1121,14 +1166,18 @@ function updateEditedProperties(){
  const b=Number($('buffer').value);
  o.buffer=Number.isFinite(b)?Math.max(0,b):0;
  o.autoLoad=$('autoload').checked;
- save();draw();
+ await save();draw();
 }
 for(const id of ['name','color','buffer']){
  $(id).addEventListener('input',updateEditedProperties);
  $(id).addEventListener('change',updateEditedProperties);
 }
 $('autoload').addEventListener('change',updateEditedProperties);
-function plot(requestedType){try{
+let plottingInProgress=false;
+async function plot(requestedType){
+ if(plottingInProgress)return;
+ plottingInProgress=true;
+ try{
  const p=points();if(!p.length)throw Error('Enter coordinates');
  let type;
  if(p.length===1)type='Point';
@@ -1153,14 +1202,14 @@ function plot(requestedType){try{
   quickMarker:type==='Point'&&prior?.quickMarker===true};
  const updated=editing>=0;
  if(updated)objects[editing]=obj;else objects.push(obj);
- const persisted=save();
+ const persisted=await save();
  draw();zoom(p);
  if(persisted)resetEditor();
  notifyWorkspace(persisted?
   (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace':
   'NOT SAVED on this device — export Project JSON before refreshing');
  revealSavedWorkspace();
- }catch(e){alert(e.message)}
+ }catch(e){alert(e.message)}finally{plottingInProgress=false}
 }
 function geo(o){let p=o.points.map(x=>[x[1],x[0]]);return o.type==='Point'?turf.point(p[0]):o.type==='Route'?turf.lineString(p):turf.polygon([[...p,p[0]]])}
 function dist(a,b){return map.distance(a,b)/1852}function total(p){return p.slice(1).reduce((s,x,i)=>s+dist(p[i],x),0)}
@@ -1239,39 +1288,70 @@ function draw(){
   lists();
 }
 let workspaceToastTimer=null;
-function setMenuOpen(open,returnFocus=false){
- const controls=$('controls'),toggle=$('menuToggle');
- controls.hidden=!open;
- toggle.setAttribute('aria-expanded',String(open));
- document.body.classList.toggle('menu-collapsed',!open);
- if(!open&&returnFocus)toggle.focus();
+const TOOL_PANELS=[
+ ['panel-paste','Paste Coordinates'],['panel-points','Coordinate editor'],
+ ['panel-object','Object settings'],['workspace','Your Workspace'],['history','History / Archive'],
+ ['panel-measure','Measure distance'],['panel-weather','Marine weather'],
+ ['panel-project','Project files'],['panel-regions','Search & Rescue Regions'],
+ ['driftWorkspace','Drift preview'],['panel-storage','Storage & backup']
+];
+let activeTool='panel-paste';
+for(const [id,title] of TOOL_PANELS){
+ const button=document.createElement('button');button.type='button';button.dataset.panel=id;
+ button.setAttribute('aria-controls',id);button.setAttribute('aria-expanded','false');
+ const label=document.createElement('span');label.textContent=title;
+ const arrow=document.createElement('span');arrow.className='menu-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+ button.append(label,arrow);button.addEventListener('click',()=>openToolPanel(id,true));
+ $('toolMenuItems').appendChild(button);
 }
-$('menuToggle').addEventListener('click',()=>setMenuOpen($('controls').hidden,true));
-$('menuClose').addEventListener('click',()=>setMenuOpen(false,true));
-document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!event.defaultPrevented&&$('controls').contains(document.activeElement)){
-  event.preventDefault();setMenuOpen(false,true);
+function setMenuOpen(open,returnFocus=false){
+ $('toolMenu').hidden=!open;$('menuToggle').setAttribute('aria-expanded',String(open));
+ $('controls').hidden=open||!activeTool;
+ document.querySelectorAll('#toolMenuItems button').forEach(button=>{
+  button.hidden=button.dataset.panel==='driftWorkspace'&&$('driftWorkspace').hidden;
+  button.setAttribute('aria-current',String(button.dataset.panel===activeTool));
+  button.setAttribute('aria-expanded',String(!open&&button.dataset.panel===activeTool));
+ });
+ document.body.classList.toggle('menu-collapsed',!open&&!activeTool);
+ if(!open&&returnFocus)$('menuToggle').focus();
+}
+function openToolPanel(id,focus=false){
+ const panel=$(id);if(!panel||panel.hidden)return;
+ activeTool=id;
+ for(const [toolId,title] of TOOL_PANELS){
+  const tool=$(toolId),selected=toolId===id;
+  tool.classList.toggle('active-tool',selected);tool.open=selected;
+  if(selected)$('toolPanelTitle').textContent=title;
  }
+ document.querySelectorAll('#toolMenuItems button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.panel===id)));
+ setMenuOpen(false);$('controls').scrollTop=0;
+ if(focus){$('toolPanelTitle').tabIndex=-1;$('toolPanelTitle').focus()}
+}
+function closeToolPanel(){
+ activeTool=null;$('controls').hidden=true;setMenuOpen(false,true);
+}
+$('menuToggle').addEventListener('click',()=>setMenuOpen($('toolMenu').hidden,true));
+$('toolBack').addEventListener('click',()=>{setMenuOpen(true);$('toolMenuItems').querySelector('button').focus()});
+$('menuClose').addEventListener('click',closeToolPanel);
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||event.defaultPrevented)return;
+ if(!$('toolMenu').hidden){event.preventDefault();event.stopImmediatePropagation();setMenuOpen(false,true)}
+ else if($('controls').contains(document.activeElement)){event.preventDefault();event.stopImmediatePropagation();closeToolPanel()}
+});
+document.addEventListener('pointerdown',event=>{
+ if(!$('toolMenu').hidden&&!event.target.closest('#toolMenu,#menuToggle'))setMenuOpen(false);
 });
 L.control.zoom({position:'topright'}).addTo(map);
-function revealAccordion(id,scroll=false){
- const panel=$(id);
- if(!panel)return;
- setMenuOpen(true);
- panel.open=true;
- if(scroll)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
+function revealAccordion(id,scroll=false){openToolPanel(id)}
 function revealSavedWorkspace(scroll=true){
- const workspace=$('workspace');
- if(!workspace)return;
- setMenuOpen(true);
- workspace.open=true;
- workspace.querySelectorAll('.submenu').forEach(section=>section.open=true);
- if(scroll)workspace.scrollIntoView({behavior:'smooth',block:'start'});
+ openToolPanel('workspace');
+ $('workspace').querySelectorAll('.submenu').forEach(section=>section.open=true);
 }
+openToolPanel('panel-paste');
 function notifyWorkspace(message){
  const toast=$('workspaceToast');
  if(!toast)return;
+ if(projectUnsaved&&!pendingSaves&&!/not saved|failed|before refreshing/i.test(message))message+=' · not saved on this device';
  toast.textContent=message;toast.classList.add('visible');
  if(workspaceToastTimer)clearTimeout(workspaceToastTimer);
  workspaceToastTimer=setTimeout(()=>toast.classList.remove('visible'),3200);
@@ -1341,8 +1421,8 @@ function archiveOrderedView(items){
 function openWorkspaceHistory(){
  const panel=$('history');
  if(!panel)return;
- panel.open=true;
- panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ openToolPanel('history');
+ panel.querySelectorAll('.submenu').forEach(section=>section.open=true);
  const search=$('historySearch');
  if(search){
   search.value='';
@@ -1381,28 +1461,28 @@ function updateWorkspaceTotals(){
  if($('mapProjectSummary'))$('mapProjectSummary').innerHTML=
   '<strong>'+n.currentObjects+'</strong> objects &nbsp;·&nbsp; <strong>'+n.currentMeasures+'</strong> measurements · <strong>'+ (n.historyObjects+n.historyMeasures) +'</strong> in history';
 }
-function setObjectAlways(index,checked){
+async function setObjectAlways(index,checked){
  const o=objects[index];if(!o)return;
  o.autoLoad=!!checked;
  if(checked){o.archived=false;o.visible=true;o.lastActivatedAt=new Date().toISOString()}
  if(editing===index)$('autoload').checked=!!checked;
- save();draw();
+ await save();draw();
  notifyWorkspace(checked?'Object set to show on every visit':
   'Object remains in Workspace until refresh, then moves to History');
 }
-function setMeasureAlways(index,checked){
+async function setMeasureAlways(index,checked){
  const m=measures[index];if(!m)return;
  m.autoLoad=!!checked;
  if(checked){m.archived=false;m.visible=true;m.lastActivatedAt=new Date().toISOString()}
- save();draw();
+ await save();draw();
  notifyWorkspace(checked?'Measurement set to show on every visit':
   'Measurement remains in Workspace until refresh, then moves to History');
 }
-function archiveObject(index){
+async function archiveObject(index){
  const o=objects[index];if(!o)return;
  o.archived=true;o.archivedAt=new Date().toISOString();o.lastActivityAt=o.archivedAt;o.visible=false;o.autoLoad=false;
  if(editing===index)resetEditor();
- save();draw();notifyWorkspace(o.name+' moved to History');
+ await save();draw();notifyWorkspace(o.name+' moved to History');
 }
 /* Measurement edit is explicitly opt-in. Handles never drag in normal map mode.
    The saved data is only changed by Save Changes; Cancel restores it verbatim. */
@@ -1521,7 +1601,7 @@ function cancelMeasurementEdit(redraw=true){
  $('measurementEditState').classList.remove('changed');
  if(redraw)draw();
 }
-function saveMeasurementEdit(){
+async function saveMeasurementEdit(){
  const editor=measurementEdit;
  if(!editor)return;
  const m=measures[editor.index];
@@ -1537,7 +1617,7 @@ function saveMeasurementEdit(){
  // An originally hidden measurement becomes visible after the operator saves an edit.
  m.visible=true;
  cancelMeasurementEdit(false);
- if(changed||!editor.originalVisible)save();
+ if(changed||!editor.originalVisible)await save();
  draw();
  notifyWorkspace(changed?(m.name+' updated · '+total(m.points).toFixed(2)+' NM'):'Measurement edit closed — no position changes');
 }
@@ -1546,40 +1626,40 @@ function onMeasurementRemoved(index){
  if(measurementEdit.index===index)cancelMeasurementEdit(false);
  else if(measurementEdit.index>index)measurementEdit.index--;
 }
-function archiveMeasure(index){
+async function archiveMeasure(index){
  const m=measures[index];if(!m)return;
  if(measurementEdit?.index===index)cancelMeasurementEdit(false);
  m.archived=true;m.archivedAt=new Date().toISOString();m.lastActivityAt=m.archivedAt;m.visible=false;m.autoLoad=false;
- save();draw();notifyWorkspace(m.name+' moved to History');
+ await save();draw();notifyWorkspace(m.name+' moved to History');
 }
-function restoreObject(index,always=false){
+async function restoreObject(index,always=false){
  const o=objects[index];if(!o)return;
  o.archived=false;o.visible=true;o.autoLoad=!!always;
  o.lastActivatedAt=new Date().toISOString();
- save();draw();zoom(o.points);
+ await save();draw();zoom(o.points);
  revealSavedWorkspace(false);
  notifyWorkspace(o.name+' restored '+(always?'and pinned for future visits':'for this session'));
 }
-function restoreMeasure(index,always=false){
+async function restoreMeasure(index,always=false){
  const m=measures[index];if(!m)return;
  m.archived=false;m.visible=true;m.autoLoad=!!always;
  m.lastActivatedAt=new Date().toISOString();
- save();draw();zoom(m.points);
+ await save();draw();zoom(m.points);
  revealSavedWorkspace(false);
  notifyWorkspace(m.name+' restored '+(always?'and pinned for future visits':'for this session'));
 }
-function removeObjectForever(index){
+async function removeObjectForever(index){
  const item=objects[index];if(!item)return;
  if(!confirm('Permanently delete "'+item.name+'" from History? This cannot be undone.'))return;
  objects.splice(index,1);
  if(editing===index)resetEditor();else if(editing>index)editing--;
- save();draw();notifyWorkspace('Object permanently deleted');
+ await save();draw();notifyWorkspace('Object permanently deleted');
 }
-function removeMeasureForever(index){
+async function removeMeasureForever(index){
  const item=measures[index];if(!item)return;
  if(!confirm('Permanently delete "'+item.name+'" from History? This cannot be undone.'))return;
  onMeasurementRemoved(index);
- measures.splice(index,1);save();draw();notifyWorkspace('Measurement permanently deleted');
+ measures.splice(index,1);await save();draw();notifyWorkspace('Measurement permanently deleted');
 }
 function historyEmpty(host,message){
  const placeholder=document.createElement('div');placeholder.className='history-empty';
@@ -1636,20 +1716,20 @@ function lists(){
    const actions=[
     {label:'⌕ Focus',click:()=>zoom(o.points)},
     {label:'✎ Edit',click:()=>beginEditObject(index)},
-    {label:o.visible===false?'◌ Show':'◉ Hide',click:()=>{o.visible=!o.visible;save();draw()}},
+    {label:o.visible===false?'◌ Show':'◉ Hide',click:async()=>{o.visible=!o.visible;await save();draw()}},
     {label:'↧ Archive',click:()=>archiveObject(index)},
-    {label:'× Delete',danger:true,click:()=>{
+    {label:'× Delete',danger:true,click:async()=>{
       if(!confirm('Delete saved object "'+o.name+'"?'))return;
       objects.splice(index,1);
       if(editing===index)resetEditor();else if(editing>index)editing--;
-      save();draw();
+      await save();draw();
     }}
    ];
    activeObjects.appendChild(createSavedCard(cardData,actions));
   }
  });
  if(!activeObjects.children.length)
-  activeObjects.innerHTML='<div class="workspace-empty"><span class="empty-icon">⬡</span><span>No active objects. Create one below or restore from History.</span></div>';
+  activeObjects.innerHTML='<div class="workspace-empty"><span class="empty-icon">⬡</span><span>No active objects. Create one below or restore from History in Menu.</span></div>';
  if(!archivedObjects.children.length)historyEmpty(archivedObjects,'No archived objects.');
  archiveOrderedView(measures).forEach(({item:m,index})=>{
   const meta=[m.points.length+' waypoints',total(m.points).toFixed(2)+' NM total',
@@ -1668,25 +1748,25 @@ function lists(){
     {label:'⌕ Focus',click:()=>zoom(m.points)},
     {label:measurementEdit?.index===index?'● Editing':'✎ Edit handles',click:()=>beginMeasurementEdit(index),
      title:'Drag measurement waypoint handles on the map; save or cancel changes'},
-    {label:'✎ Rename',click:()=>{
+    {label:'✎ Rename',click:async()=>{
      const newName=prompt('Measurement name:',m.name);if(newName===null)return;
-     const name=newName.trim();if(name){m.name=name.slice(0,120);save();draw()}
+     const name=newName.trim();if(name){m.name=name.slice(0,120);await save();draw()}
     }},
-    {label:m.visible===false?'◌ Show':'◉ Hide',click:()=>{
+    {label:m.visible===false?'◌ Show':'◉ Hide',click:async()=>{
       if(measurementEdit?.index===index)cancelMeasurementEdit(false);
-      m.visible=!m.visible;save();draw();
+      m.visible=!m.visible;await save();draw();
     }},
     {label:'↧ Archive',click:()=>archiveMeasure(index)},
-    {label:'× Delete',danger:true,click:()=>{
+    {label:'× Delete',danger:true,click:async()=>{
       if(!confirm('Delete saved measurement "'+m.name+'"?'))return;
       onMeasurementRemoved(index);
-      measures.splice(index,1);save();draw();
+      measures.splice(index,1);await save();draw();
     }}
    ]));
   }
  });
  if(!activeMeasures.children.length)
-  activeMeasures.innerHTML='<div class="workspace-empty"><span class="empty-icon">⌁</span><span>No active measurements. Use Measure below or restore from History.</span></div>';
+  activeMeasures.innerHTML='<div class="workspace-empty"><span class="empty-icon">⌁</span><span>No active measurements. Use Measure below or restore from History in Menu.</span></div>';
  if(!archivedMeasures.children.length)historyEmpty(archivedMeasures,'No archived measurements.');
  updateWorkspaceTotals();
  filterHistory();
@@ -1776,7 +1856,7 @@ function toggleMode(m){
  updateMeasureDisplay();
  if(mode!=='measure'&&$('measureInfo'))$('measureInfo').textContent='';
 }
-function finishMeasure(){
+async function finishMeasure(){
  closeMeasureMenu();
  if(mode!=='measure')return;
  if(draft.length<2){$('measureInfo').textContent='At least two points required to save a measurement.';return}
@@ -1784,9 +1864,9 @@ function finishMeasure(){
  measures.push({name:'Measurement '+(measures.length+1),points:[...draft],visible:true,
   autoLoad:false,archived:false,createdAt:new Date().toISOString(),
   lastActivatedAt:new Date().toISOString()});
- const persisted=save();
- draw();
  toggleMode('');
+ const persisted=await save();
+ draw();
  $('measureInfo').textContent=(persisted?'Saved measurement':'Measurement not saved on this device')+' · '+fixedTotal.toFixed(2)+' NM';
  notifyWorkspace(persisted?
   'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM':
@@ -1853,7 +1933,7 @@ function measureFromContext(){
  processMapSelection(target);
 }
 
-function addMarkerFromContext(){
+async function addMarkerFromContext(){
  const target=mapContextLatLng;
  closeMeasureMenu();
  if(!target)return;
@@ -1868,7 +1948,7 @@ function addMarkerFromContext(){
   createdAt:new Date().toISOString(),lastActivatedAt:new Date().toISOString()
  };
  objects.push(marker);
- const persisted=save();draw();
+ const persisted=await save();draw();
  notifyWorkspace(persisted?
   name+' added to Your Workspace':
   'Marker visible in this tab but NOT SAVED — export Project JSON before refreshing');
@@ -1982,48 +2062,73 @@ document.addEventListener('keydown',event=>{
 /* Local-first project storage. Do not silently claim success when browser storage fails.
    A damaged stored record stays untouched until the operator explicitly imports a replacement. */
 let originalStoredProjectRaw=null,storageProtectionReason='';
-function showStorageWarning(message){
- const notice=$('storageWarning'),label=$('storageWarningText');
- if(!notice||!label)return;
- notice.hidden=!message;
- if(message)label.textContent=String(message);
+let projectStore,storageBackend='',pendingSaves=0,saveSequence=0,projectUnsaved=false,storageReadUnverified=false,storageDataDamaged=false;
+function updateStorageInfo(){
+ const size=new Blob([JSON.stringify({objects,measures})]).size;
+ $('storageInfo').textContent='Current project: '+(size/1024).toFixed(1)+' KB · '+
+  (storageBackend==='IndexedDB'?'Extended browser storage':storageBackend==='localStorage'?'Basic browser storage':'Storage not yet verified')+'. Workspace and History are included.';
+}
+function showStorageWarning(message,technical=''){
+ const failed=!!message;
+ $('storageWarning').classList.toggle('has-error',failed);
+ $('storageWarningText').textContent=message||'Saved on this device.';
+ $('storageTechnical').textContent=technical;
+ $('storageTechnicalDetails').hidden=!technical;
+ $('storageStatusButton').hidden=!failed;
+ $('storageStatusText').textContent=failed?'⚠ Save issue':'';
+ document.body.classList.toggle('storage-issue',failed);
+ if(!failed&&$('backupNote').textContent)$('backupNote').textContent='Browser saving is now working. Keep your downloaded backup.';
+ updateStorageInfo();
 }
 function downloadStoredRecoveryJSON(){
  let raw=originalStoredProjectRaw;
- if(raw===null){
-  try{raw=localStorage.getItem(KEY)}catch(error){console.warn('Could not read original project',error)}
- }
+ if(raw===null){try{raw=localStorage.getItem(KEY)}catch(error){console.warn('Could not read original project',error)}}
  if(raw===null){exportJSON();return}
  download('Poligon-original-recovery.json',raw,'application/json');
+ $('backupNote').textContent='Original saved copy download requested. This does not change browser storage.';
 }
-function save(){
- if(storageProtectionReason){
-  showStorageWarning(storageProtectionReason+
-   ' The original browser data has NOT been overwritten. Export the original data and current project before closing this page.');
-  return false;
- }
+async function save(){
+ if(storageProtectionReason){projectUnsaved=true;showStorageWarning('Some saved data could not be read. Export the original and current copies before replacing the project.',storageProtectionReason);return false}
+ if(!projectStore){showStorageWarning('Saved data is still loading. Please wait.');return false}
+ const sequence=++saveSequence;pendingSaves++;projectUnsaved=true;
+ $('retrySave').disabled=true;document.body.classList.add('storage-saving');
+ $('storageStatusButton').hidden=false;$('storageStatusText').textContent='Saving…';
  try{
-  const data=JSON.stringify({objects,measures});
-  localStorage.setItem(KEY,data);
-  if(localStorage.getItem(KEY)!==data)throw new Error('Browser storage verification failed');
-  originalStoredProjectRaw=data;
-  showStorageWarning('');
+  const result=await projectStore.save({objects,measures});
+  originalStoredProjectRaw=result.raw;storageBackend=result.backend;
+  if(sequence===saveSequence){projectUnsaved=false;showStorageWarning('')}
   return true;
  }catch(error){
   console.warn('Poligon local save failed',error);
-  showStorageWarning('Local storage failed: '+String(error?.message||error)+
-   '. Changes may only exist in this tab. Export Project JSON now to avoid losing data on refresh.');
+  if(sequence===saveSequence)showStorageWarning('Changes are not saved on this device. Download a backup, then Retry save. Export alone does not fix saving.',String(error.details||error.message||error));
   return false;
+ }finally{
+  pendingSaves--;if(!pendingSaves){$('retrySave').disabled=false;document.body.classList.remove('storage-saving')}
  }
 }
-function deleteAll(){
+async function retryProjectSave(){
+ if(storageReadUnverified&&!storageDataDamaged){
+  try{
+   const checked=await projectStore.load();
+   if(checked.unverifiedExtended)throw Error('Extended storage is still unavailable. Close other Poligon tabs, then retry.');
+   if(checked.raw!==originalStoredProjectRaw)throw Error('A different saved copy was found. Export the current project, then reload to review that copy before replacing it.');
+   storageReadUnverified=false;storageProtectionReason='';
+  }catch(error){showStorageWarning('Existing saved data could not be verified. No saved copy has been replaced.',String(error.message||error));return}
+ }
+ const ok=await save();
+ notifyWorkspace(ok?'Project saved on this device':'Saving still failed — keep your downloaded backup');
+}
+window.addEventListener('beforeunload',event=>{
+ if(pendingSaves||projectUnsaved){event.preventDefault();event.returnValue=''}
+});
+async function deleteAll(){
  const active=objects.filter(o=>!o.archived);
  if(!active.length){notifyWorkspace('No active objects to archive');return}
  if(!confirm('Move '+active.length+' active object(s) to History? All objects will remain stored.'))return;
  const now=new Date().toISOString();
  for(const o of active){o.archived=true;o.archivedAt=now;o.visible=false;o.autoLoad=false}
  resetEditor();
- const persisted=save();
+ const persisted=await save();
  draw();
  notifyWorkspace(persisted?
   active.length+' object(s) moved to History — nothing deleted':
@@ -2031,7 +2136,7 @@ function deleteAll(){
 }
 function download(n,c,t){let u=URL.createObjectURL(new Blob([c],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportKML(){let s='<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>';for(let o of objects){let c=o.points.map(p=>p[1]+','+p[0]+',0').join(' '),g=o.type==='Point'?'<Point><coordinates>'+c+'</coordinates></Point>':o.type==='Route'?'<LineString><coordinates>'+c+'</coordinates></LineString>':'<Polygon><outerBoundaryIs><LinearRing><coordinates>'+c+' '+o.points[0][1]+','+o.points[0][0]+',0</coordinates></LinearRing></outerBoundaryIs></Polygon>';s+='<Placemark><name>'+clean(o.name)+'</name>'+g+'</Placemark>'}download('Poligon.kml',s+'</Document></kml>','application/vnd.google-earth.kml+xml')}
-function exportJSON(){download('Poligon-project.json',JSON.stringify({objects,measures},null,2),'application/json')}
+function exportJSON(){download('Poligon-project.json',JSON.stringify({objects,measures},null,2),'application/json');$('backupNote').textContent='Current project backup download requested. '+(projectUnsaved?'Browser saving still needs attention.':'Your browser data has not been removed.');}
 function normalizeProjectObjects(data){
  if(!Array.isArray(data))throw Error('Invalid project object list');
  return data.map(o=>{
@@ -2068,7 +2173,7 @@ function normalizeProjectMeasures(data){
 }
 function importJSON(e){
  const file=e.target.files?.[0];if(!file)return;
- file.text().then(raw=>{
+ file.text().then(async raw=>{
   const data=JSON.parse(raw);
   const oldFormat=Array.isArray(data);
   const rawObjects=oldFormat?data:data.objects;
@@ -2086,9 +2191,10 @@ function importJSON(e){
   if(measurementEdit)cancelMeasurementEdit(false);
   // Selecting a project file is an explicit recovery/replacement action.
   if(storageProtectionReason)storageProtectionReason='';
+  storageReadUnverified=false;storageDataDamaged=false;
   objects=restored;measures=restoredMeasures;
   resetEditor();
-  const persisted=save();draw();fitAll();
+  const persisted=await save();draw();fitAll();
   notifyWorkspace(persisted?
    'Project loaded and saved; all imported items retained':
    'Project imported but NOT SAVED locally. Export Project JSON before refreshing.');
@@ -2276,8 +2382,7 @@ function syncDriftPreviewControls(){
  }
  const p=overlay.plan;
  if(overlay.newlyCreated){
-  setMenuOpen(true);
-  panel.open=true;
+  openToolPanel('driftWorkspace');
   overlay.newlyCreated=false;
   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  }
@@ -2643,10 +2748,14 @@ function openCompactWeatherAt(latlng){
 
 /* On every opening: make non-pinned geometries into persistent History records.
    One broken legacy entry must not destroy the other records or overwrite raw storage. */
-function initializeSavedWorkspace(){
+async function initializeSavedWorkspace(){
  try{
-  const raw=localStorage.getItem(KEY);
-  if(raw===null)return;
+  projectStore=createPoligonProjectStore({key:KEY});
+  const restored=await projectStore.load();
+  const raw=restored.raw;storageBackend=restored.backend;
+  storageReadUnverified=restored.unverifiedExtended;
+  if(storageReadUnverified)storageProtectionReason='Extended storage could not be read. Existing data is protected; close other Poligon tabs and Retry save.';
+  if(raw===null){if(storageReadUnverified)showStorageWarning(storageProtectionReason);else await save();return;}
   originalStoredProjectRaw=raw;
   const data=JSON.parse(raw);
   if(!data||!Array.isArray(data.objects)||!Array.isArray(data.measures))
@@ -2672,30 +2781,32 @@ function initializeSavedWorkspace(){
     archivedAt:archived?(m.archivedAt||now):m.archivedAt};
   });
   if(problems.length){
+   storageDataDamaged=true;
    storageProtectionReason=problems.length+' saved record(s) could not be read ('+
     problems.slice(0,2).join('; ')+').';
    console.warn('Project contains invalid records. Original retained.',problems);
-   showStorageWarning(storageProtectionReason+
-    ' Original data is protected; download a recovery copy.');
+   showStorageWarning('Some saved items could not be loaded. The original copy is protected. Export both copies before importing a replacement.',storageProtectionReason);
+  }else if(storageReadUnverified){
+   showStorageWarning(storageProtectionReason);
   }else{
    // This is the essential persistence step: no longer merely mark archived in RAM.
-   const migrated=JSON.stringify({objects,measures});
-   if(migrated!==raw)save();
+   await save();
   }
  }catch(error){
+  storageDataDamaged=true;
   console.warn('Workspace restore failed; original project was not overwritten',error);
   storageProtectionReason='Saved project could not be loaded: '+String(error.message||error)+'.';
-  showStorageWarning(storageProtectionReason+
-   ' Original data remains untouched. Use Export original data for recovery.');
+  showStorageWarning('Saved data could not be loaded. The original copy is protected. Export it before importing a replacement.',storageProtectionReason);
  }
 }
-initializeSavedWorkspace();
-if($('historySearch'))$('historySearch').value='';
-addPoint();draw();
-const initialVisible=[...objects.filter(o=>!o.archived&&o.visible!==false).flatMap(o=>o.points),
+initializeSavedWorkspace().finally(()=>{
+ if($('historySearch'))$('historySearch').value='';
+ addPoint();draw();
+ const initialVisible=[...objects.filter(o=>!o.archived&&o.visible!==false).flatMap(o=>o.points),
   ...measures.filter(m=>!m.archived&&m.visible!==false).flatMap(m=>m.points)];
-if(initialVisible.length)zoom(initialVisible);
-
+ if(initialVisible.length)zoom(initialVisible);
+ $('app').inert=false;$('storageLoading').hidden=true;
+});
 
 /* Reference overlays and per-feature color controls; independent of user objects. */
 const SRR_COLOR_KEY='poligon-srr-colors-v2';
