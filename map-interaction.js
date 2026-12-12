@@ -25,3 +25,12 @@ function poligonRulerSteps(distanceNM) {
  for(let i=1;i*step<distanceNM*.98&&i<=8;i++)steps.push(Number((i*step).toPrecision(10)));
  return steps;
 }
+function poligonRangeRings(metersPerPixel, viewportWidth, viewportHeight) {
+ if(!Number.isFinite(metersPerPixel)||metersPerPixel<=0)return [];
+ const radiusPixels=Math.min(270,Math.max(135,Math.min(viewportWidth,viewportHeight)*.28));
+ const targetStep=radiusPixels*metersPerPixel/(3*1852);
+ const power=10**Math.floor(Math.log10(targetStep));
+ const choices=targetStep<1?[1,2,2.5,5,10]:[1,2,5,10];
+ const step=choices.map(x=>x*power).reduce((best,x)=>Math.abs(Math.log(x/targetStep))<Math.abs(Math.log(best/targetStep))?x:best);
+ return [1,2,3].map(n=>Number((n*step).toPrecision(10)));
+}
