@@ -666,11 +666,17 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #controls .project-storage>summary{font-size:11px;color:#a6c5d4;padding:10px 3px;cursor:pointer}
 #controls #kmlImportStatus{padding:9px;background:#163e4c;border:1px solid #3a7c8e;border-radius:6px;color:#c8f4ed;overflow-wrap:anywhere}
 #controls #kmlImportStatus.import-error{color:#ffccac;border-color:#b08452}
+
+#controls .saved-card-drift .saved-card-controls{gap:2px;padding-left:8px;padding-right:6px}
+#controls .saved-card-drift .saved-card-controls button{padding-left:4px;padding-right:4px}
+#controls .drift-card-details{padding:0 10px 5px 12px;font-size:10px;color:#b8d9e0}
+#controls .drift-card-details summary{cursor:pointer;padding:4px 0}
+#controls .drift-card-details div{padding:3px 0;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
   <span class="brand-version">BETA</span><button id="menuClose" type="button" aria-label="Close tool" title="Close tool">×</button>
-<div id="workspaceQuickActions" hidden aria-label="Workspace shortcuts">
+<div id="workspaceQuickActions" hidden aria-label="Map objects shortcuts">
  <button type="button" onclick="showWorkspaceSection('object')">Objects <span id="workspaceObjectShortcutCount">0</span></button>
  <button type="button" class="workspace-measure-jump" onclick="showWorkspaceSection('measurement')">Measurements <span id="workspaceMeasureShortcutCount">0</span></button>
  <button type="button" onclick="fitAll()">Fit all</button>
@@ -684,7 +690,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
   </details>
 <details id="workspace" class="workspace-panel accordion-workspace">
   <summary class="accordion-trigger workspace-trigger" aria-label="Show or hide saved workspace">
-    <span class="workspace-trigger-name"><span class="workspace-kicker-dot"></span> YOUR WORKSPACE</span>
+    <span class="workspace-trigger-name"><span class="workspace-kicker-dot"></span> MAP OBJECTS</span>
     <span id="workspaceCounter" class="workspace-counter">0 saved</span>
     <span class="accordion-chevron" aria-hidden="true"></span>
   </summary>
@@ -774,7 +780,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
    <button type="button" onclick="focusDriftPreview()">Focus</button>
    <button type="button" class="drift-remove-action" onclick="clearDriftOverlay()">Close preview</button>
   </div>
-  <small id="driftSavedStatus" role="status" aria-live="polite"></small><button type="button" onclick="exportKML()">Export KML…</button><small>Incident, datum and vectors are saved in Workspace. Closing this preview keeps the saved items. Unpinned items move to History on the next visit.</small>
+  <small id="driftSavedStatus" role="status" aria-live="polite"></small><button type="button" onclick="exportKML()">Export KML…</button><small>The complete drift calculation is saved as one item in Map objects. Closing this preview keeps it saved. Unpinned items move to History on the next visit.</small>
  </div>
 </details>
 <div class="tool-divider"><span>MAP TOOLS</span><small>CREATE · MEASURE · ANALYSE</small></div><div class="context-discovery-hint"><span aria-hidden="true">⌖</span><span><b>Quick actions:</b> right-click the map.</span></div><details class="accordion-tool tool-panel" id="panel-points">
@@ -813,14 +819,14 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
   </div>
  </div>
  <button class="quiet-action" onclick="resetEditor()">Clear editor</button>
- <p class="tool-hint">Saved objects appear in <b>Your Workspace</b> in Menu. Polygons close automatically; routes remain open.</p>
+ <p class="tool-hint">Saved objects appear in <b>Map objects</b> in Menu. Polygons close automatically; routes remain open.</p>
  </div>
   </details><details class="accordion-tool tool-panel measure-tool" id="panel-measure">
     <summary class="accordion-trigger" aria-label="Expand or collapse Measure distance · NM / °T">
       <span class="accordion-title"><span class="tool-index">04</span><span>Measure distance · NM / °T</span></span>
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="accordion-content"><p class="muted">Click map, lines or existing points. Move mouse to see live leg distance, total distance and initial true bearing (°T). Right-click the map for Finish / Undo / Cancel. Keyboard: Enter, Backspace, Esc.</p><button class="primary-action amber-action" id="measurebtn" onclick="toggleMode('measure')">⌁ &nbsp;Start measuring</button><button class="secondary-action" onclick="finishMeasure()">Finish & save</button><button class="quiet-action" onclick="cancelMeasure()">Cancel</button><div id="measureInfo" class="muted" aria-live="polite"></div><p class="tool-hint">Finished measurements appear above under <b>Saved measurements</b> with an amber label. To move a saved measurement, choose <b>Edit handles</b> in its Workspace card.</p></div>
+    <div class="accordion-content"><p class="muted">Click map, lines or existing points. Move mouse to see live leg distance, total distance and initial true bearing (°T). Right-click the map for Finish / Undo / Cancel. Keyboard: Enter, Backspace, Esc.</p><button class="primary-action amber-action" id="measurebtn" onclick="toggleMode('measure')">⌁ &nbsp;Start measuring</button><button class="secondary-action" onclick="finishMeasure()">Finish & save</button><button class="quiet-action" onclick="cancelMeasure()">Cancel</button><div id="measureInfo" class="muted" aria-live="polite"></div><p class="tool-hint">Finished measurements appear above under <b>Saved measurements</b> with an amber label. To move a saved measurement, choose <b>Edit handles</b> in its Map objects card.</p></div>
   </details><details class="accordion-tool tool-panel" id="panel-weather">
     <summary class="accordion-trigger" aria-label="Expand or collapse Marine weather">
       <span class="accordion-title"><span class="tool-index">05</span><span>Marine weather</span></span>
@@ -834,7 +840,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
     </summary>
     <div class="accordion-content project-files-content">
      <div class="project-file-actions"><button onclick="exportKML()">Export KML</button><button onclick="document.getElementById('loadKml').click()">Import KML</button></div>
-     <p class="muted">KML adds points, routes and polygons to your current Workspace.</p>
+     <p class="muted">KML adds points, routes and polygons to your current Map objects.</p>
      <input type="file" id="loadKml" accept=".kml,application/vnd.google-earth.kml+xml" hidden onchange="importKML(event)">
      <p id="kmlImportStatus" class="muted" role="status" aria-live="polite" hidden></p>
      <div class="project-file-actions"><button onclick="exportJSON()">Save JSON</button><button onclick="document.getElementById('load').click()">Load JSON</button></div>
@@ -941,11 +947,12 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <div class="kml-actions"><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
  <div id="kmlExportList"></div><div id="kmlExportError" role="alert"></div>
  <div class="kml-footer"><span id="kmlExportCount" role="status" aria-live="polite"></span><div><button type="button" onclick="document.getElementById('kmlExportDialog').close()">Cancel</button><button id="kmlExportConfirm" type="button" onclick="confirmKmlExport()">Download KML</button></div></div>
-</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script>
+</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script src="drift-groups.js?v=20261212"></script><script>
 const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
 L.control.layers({Street:street,Ocean:ocean,Topographic:topo,Satellite:sat},{'Marine seamarks':seamarks}).addTo(map);
+let savedDriftArrowLayer=null;
 let objects=[],measures=[],mode='',draft=[],preview=null,editing=-1,selected=null,weatherPin=null,weatherPinKind=null,mapContextLatLng=null,mapContextSnapped=false,measurementEdit=null;
 const clean=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),norm=s=>String(s).toUpperCase().replace(/[′’‘]/g,"'").replace(/[″“”]/g,'"').replace(/[º˚]/g,'°');
 function parse(s,t){s=norm(s).trim();let h=s.match(/[NSEW]/)?.[0];if(h&&!(t==='lat'?'NS':'EW').includes(h))return null;let a=s.replace(/[NSEW°'"]/g,' ').match(/[-+]?\d+(?:\.\d+)?/g);if(!a||a.length>3)return null;let d=+a[0],m=+(a[1]||0),v=+(a[2]||0);if(m>=60||v>=60)return null;let x=(Math.abs(d)+m/60+v/3600)*(h?(h==='S'||h==='W'?-1:1):d<0?-1:1);return Math.abs(x)<=(t==='lat'?90:180)?x:null}
@@ -1241,6 +1248,7 @@ function resetEditor(){
 }
 function beginEditObject(index){
  const o=objects[index];if(!o)return;
+ if(o.driftGroupId){revealSavedWorkspace();highlightWorkspaceEntry('object',o);return}
  editing=index;
  $('name').value=o.name||'';$('color').value=o.color||'#2da6e9';
  $('buffer').value=o.buffer||0;$('autoload').checked=o.autoLoad===true;
@@ -1310,7 +1318,7 @@ async function plot(requestedType){
   resetEditor();
  }
  notifyWorkspace(persisted?
-  (updated?'Updated ':'Saved ')+obj.name+' in Your Workspace':
+  (updated?'Updated ':'Saved ')+obj.name+' in Map objects':
   'NOT SAVED on this device — export Project JSON before refreshing');
  revealSavedWorkspace();
  }catch(e){alert(e.message)}finally{plottingInProgress=false}
@@ -1338,7 +1346,8 @@ function bindControlledPopup(layer,html){
   return layer;
 }
 function draw(){
-  group.clearLayers();
+  group.clearLayers();savedDriftArrowLayer=null;
+  const driftGroups=poligonDriftGroups(objects);
   objects.forEach(o=>{
     if(o.archived||!o.visible)return;
     const polygonStatus=o.type==='Polygon'?polygonGeometryDiagnostic(o.points):null;
@@ -1367,9 +1376,9 @@ function draw(){
          :L.polygon(o.points,{color:o.color,fillOpacity:.15,bubblingMouseEvents:false});
     bindSelectable(l,o.type==='Point'?o.points[0]:null,{kind:'object',entry:o});
     l.addTo(group);
-    bindControlledPopup(l,o.driftGroupId?clean(o.name)+'<br>'+clean(o.description||'Illustrative drift estimate'):
+    bindControlledPopup(l,o.driftGroupId?clean(driftGroups.get(o.driftGroupId).name)+'<br>'+clean('Incident start → datum · '+(o.driftForecastTime||'')+' UTC'):
       clean(o.name)+' · '+o.type+' · '+o.buffer+' NM buffer'+
-      (invalidPolygon?'<br>⚠ Polygon geometry needs review. Select Edit in Your Workspace to repair its vertex order.':''));
+      (invalidPolygon?'<br>⚠ Polygon geometry needs review. Select Edit in Map objects to repair its vertex order.':''));
     if(o.driftGroupId&&o.type==='Route')l.bindTooltip(o.name+' · '+total(o.points).toFixed(2)+' NM',{permanent:false,sticky:true,className:'drift-hover-tooltip'});
     if(o.driftGroupId&&o.type==='Point')l.bindTooltip(o.name,{permanent:true,direction:o.driftRole==='incident'?'bottom':'top',className:o.driftRole==='datum'?'drift-datum-tip':'drift-start-label'}).openTooltip();
     if(!o.quickMarker&&!o.driftGroupId)o.points.forEach((p,i)=>{
@@ -1402,7 +1411,7 @@ let workspaceToastTimer=null;
 let selectedWorkspaceEntry=null;
 const TOOL_PANELS=[
  ['panel-paste','Paste Coordinates'],['panel-points','Object & coordinates'],
- ['workspace','Your Workspace'],['history','History / Archive'],
+ ['workspace','Map objects'],['history','History / Archive'],
  ['panel-measure','Measure distance'],['panel-weather','Marine weather'],
  ['panel-project','Project files'],['panel-regions','Search & Rescue Regions'],
  ['driftWorkspace','Drift preview']
@@ -1484,6 +1493,7 @@ function showWorkspaceSection(kind){
 }
 function highlightWorkspaceEntry(kind,entry,scroll=true){
  if(activeTool!=='workspace'||$('controls').hidden)return;
+ if(kind==='object'&&entry.driftGroupId)entry=poligonDriftGroups(objects).get(entry.driftGroupId)?.item||entry;
  selectedWorkspaceEntry={kind,entry};
  const index=(kind==='measurement'?measures:objects).indexOf(entry);
  const list=$(kind==='measurement'?'measureList':'objectList');
@@ -1560,12 +1570,12 @@ function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=fa
 /* Current workspace contains session-active items; archive is a separately collapsed history. */
 function isArchived(entry){return entry?.archived===true}
 function itemCounts(){
- return {currentObjects:objects.filter(o=>!isArchived(o)).length,
+ return {currentObjects:poligonObjectRows(objects).filter(x=>!isArchived(x.item)).length,
  currentMeasures:measures.filter(m=>!isArchived(m)).length,
- historyObjects:objects.filter(isArchived).length,
+ historyObjects:poligonObjectRows(objects).filter(x=>isArchived(x.item)).length,
  historyMeasures:measures.filter(isArchived).length};
 }
-/* Archive newest-first ordering without imposing a Workspace size limit.
+/* Archive newest-first ordering without imposing a Map objects size limit.
    Do not use archivedAt to order auto-archived entries: on reload many entries
    receive the same archivedAt, which would obscure their creation order. */
 function historyRecency(entry){
@@ -1597,7 +1607,7 @@ function openWorkspaceHistory(){
 }
 function latestArchivedEntry(){
  const records=[
-  ...objects.map((item,index)=>({kind:'object',index,item})),
+  ...poligonObjectRows(objects).map(({item,index})=>({kind:'object',index,item})),
   ...measures.map((item,index)=>({kind:'measurement',index,item}))
  ].filter(x=>x.item.archived);
  records.sort(newestHistoryFirst);
@@ -1628,14 +1638,75 @@ function updateWorkspaceTotals(){
  if($('mapProjectSummary'))$('mapProjectSummary').innerHTML=
   '<strong>'+n.currentObjects+'</strong> objects &nbsp;·&nbsp; <strong>'+n.currentMeasures+'</strong> measurements · <strong>'+ (n.historyObjects+n.historyMeasures) +'</strong> in history';
 }
+function syncSavedDriftOverlay(id){
+ if(driftOverlay?.scenarioId!==id)return;
+ const members=objects.filter(o=>o.driftGroupId===id);
+ if(!members.length||members.every(o=>o.archived)){clearDriftOverlay();return}
+ driftOverlay.visible=members.some(o=>o.visible!==false);
+ if(driftOverlay.visible){if(!map.hasLayer(driftOverlay.layer))map.addLayer(driftOverlay.layer)}
+ else if(map.hasLayer(driftOverlay.layer))map.removeLayer(driftOverlay.layer);
+ syncDriftPreviewControls();
+}
+async function changeDriftGroup(id,action,value){
+ const scenario=poligonDriftGroups(objects).get(id);if(!scenario)return;
+ const members=scenario.members.map(x=>x.item),now=new Date().toISOString();
+ if(action==='delete'){
+  if(!confirm('Delete the entire drift calculation "'+scenario.name+'", including its incident, datum and all lines?'))return;
+  const edited=objects[editing];objects=objects.filter(o=>o.driftGroupId!==id);
+  if(edited?.driftGroupId===id)resetEditor();else if(edited)editing=objects.indexOf(edited);
+ }else if(action==='rename'){
+  const name=prompt('Drift calculation name:',scenario.name);if(name===null||!name.trim())return;
+  members.forEach(o=>o.driftName=name.trim().slice(0,120));
+ }else for(const o of members){
+  if(action==='visibility')o.visible=!!value;
+  if(action==='archive'){o.archived=true;o.visible=false;o.autoLoad=false;o.archivedAt=now}
+  if(action==='restore'){o.archived=false;o.visible=true;o.autoLoad=!!value;o.lastActivatedAt=now}
+  if(action==='pin'){o.autoLoad=!!value;if(value){o.archived=false;o.visible=true;o.lastActivatedAt=now}}
+  o.lastActivityAt=now;
+ }
+ syncSavedDriftOverlay(id);
+ const persisted=await save();draw();
+ if(action==='restore'){zoom(scenario.points);revealSavedWorkspace(false)}
+ notifyWorkspace(persisted?scenario.name+' · '+({visibility:value?'shown':'hidden',archive:'moved to History',restore:'restored',pin:value?'shown on every visit':'kept for this visit',rename:'renamed',delete:'deleted'}[action]):'Changes not saved — Save JSON before refreshing.');
+}
+function createDriftGroupCard(scenario){
+ const o=scenario.item,id=scenario.id;
+ const incident=scenario.members.find(x=>x.item.driftRole==='incident')?.item;
+ const datum=scenario.members.find(x=>x.item.driftRole==='datum')?.item;
+ const route=scenario.members.find(x=>x.item.driftRole==='total')?.item;
+ const meta=[poligonDriftHours(o.driftHours||0),route?total(route.points).toFixed(2)+' NM drift':null,
+  o.driftForecastTime?o.driftForecastTime.replace('T',' ')+' UTC':null,o.archived?'Archived':o.visible===false?'Currently hidden':null].filter(Boolean).join(' · ');
+ const actions=o.archived?[
+  {label:'↩ Restore now',click:()=>changeDriftGroup(id,'restore',false)},
+  {label:'✓ Show always',click:()=>changeDriftGroup(id,'restore',true)},
+  {label:'× Delete forever',danger:true,click:()=>changeDriftGroup(id,'delete')}
+ ]:[
+  {label:'⌕ Focus',click:()=>zoom(scenario.points)},
+  {label:'✎ Rename',click:()=>changeDriftGroup(id,'rename')},
+  {label:o.visible===false?'◌ Show':'◉ Hide',click:()=>changeDriftGroup(id,'visibility',o.visible===false)},
+  {label:'↧ Archive',click:()=>changeDriftGroup(id,'archive')},
+  {label:'× Delete',danger:true,click:()=>changeDriftGroup(id,'delete')}
+ ];
+ const card=createSavedCard({name:scenario.name,type:'DRIFT',detail:meta,accent:'#63edb4',symbol:'△',entry:o,index:scenario.index,
+  hidden:o.visible===false,autoLoad:o.autoLoad===true,onAutoLoad:checked=>changeDriftGroup(id,'pin',checked)},actions);
+ card.classList.add('saved-card-drift');card.dataset.driftGroup=id;
+ const detail=document.createElement('details');detail.className='drift-card-details';
+ const summary=document.createElement('summary');summary.textContent='Incident & datum';detail.append(summary);
+ for(const [label,item] of [['INCIDENT START',incident],['DATUM',datum]]){
+  if(!item)continue;
+  const line=document.createElement('div');line.textContent=label+' · '+ddm(item.points[0][0],'lat')+' '+ddm(item.points[0][1],'lon');detail.append(line);
+ }
+ card.insertBefore(detail,card.querySelector('.saved-card-controls'));return card;
+}
 async function setObjectAlways(index,checked){
  const o=objects[index];if(!o)return;
+ if(o.driftGroupId)return changeDriftGroup(o.driftGroupId,'pin',checked);
  o.autoLoad=!!checked;
  if(checked){o.archived=false;o.visible=true;o.lastActivatedAt=new Date().toISOString()}
  if(editing===index)$('autoload').checked=!!checked;
  await save();draw();
  notifyWorkspace(checked?'Object set to show on every visit':
-  'Object remains in Workspace until refresh, then moves to History');
+  'Object remains in Map objects until refresh, then moves to History');
 }
 async function setMeasureAlways(index,checked){
  const m=measures[index];if(!m)return;
@@ -1643,10 +1714,11 @@ async function setMeasureAlways(index,checked){
  if(checked){m.archived=false;m.visible=true;m.lastActivatedAt=new Date().toISOString()}
  await save();draw();
  notifyWorkspace(checked?'Measurement set to show on every visit':
-  'Measurement remains in Workspace until refresh, then moves to History');
+  'Measurement remains in Map objects until refresh, then moves to History');
 }
 async function archiveObject(index){
  const o=objects[index];if(!o)return;
+ if(o.driftGroupId)return changeDriftGroup(o.driftGroupId,'archive');
  o.archived=true;o.archivedAt=new Date().toISOString();o.lastActivityAt=o.archivedAt;o.visible=false;o.autoLoad=false;
  if(editing===index)resetEditor();
  await save();draw();notifyWorkspace(o.name+' moved to History');
@@ -1801,6 +1873,7 @@ async function archiveMeasure(index){
 }
 async function restoreObject(index,always=false){
  const o=objects[index];if(!o)return;
+ if(o.driftGroupId)return changeDriftGroup(o.driftGroupId,'restore',always);
  o.archived=false;o.visible=true;o.autoLoad=!!always;
  o.lastActivatedAt=new Date().toISOString();
  await save();draw();zoom(o.points);
@@ -1817,6 +1890,7 @@ async function restoreMeasure(index,always=false){
 }
 async function removeObjectForever(index){
  const item=objects[index];if(!item)return;
+ if(item.driftGroupId)return changeDriftGroup(item.driftGroupId,'delete');
  if(!confirm('Permanently delete "'+item.name+'" from History? This cannot be undone.'))return;
  objects.splice(index,1);
  if(editing===index)resetEditor();else if(editing>index)editing--;
@@ -1859,7 +1933,9 @@ function lists(){
  const activeObjects=$('objectList'), activeMeasures=$('measureList'),
        archivedObjects=$('historyObjects'),archivedMeasures=$('historyMeasures');
  for(const host of [activeObjects,activeMeasures,archivedObjects,archivedMeasures])host.replaceChildren();
- archiveOrderedView(objects).forEach(({item:o,index})=>{
+ const objectRows=poligonObjectRows(objects).sort((a,b)=>Number(!!a.item.archived)-Number(!!b.item.archived)||(a.item.archived?newestHistoryFirst(a,b):0));
+ objectRows.forEach(({item:o,index,group:scenario})=>{
+  if(scenario){(o.archived?archivedObjects:activeObjects).appendChild(createDriftGroupCard(scenario));return}
   const kind=o.type==='Point'?'Point':o.type==='Route'?'Route':'Polygon';
   const glyph=kind==='Point'?(o.quickMarker?'⌖':'●'):kind==='Route'?'⌁':'⬡';
   const meta=[o.points.length+' point'+(o.points.length===1?'':'s'),
@@ -2040,7 +2116,7 @@ async function finishMeasure(){
  draw();
  $('measureInfo').textContent=(persisted?'Saved measurement':'Measurement not saved on this device')+' · '+fixedTotal.toFixed(2)+' NM';
  notifyWorkspace(persisted?
-  'Measurement saved to Your Workspace · '+fixedTotal.toFixed(2)+' NM':
+  'Measurement saved to Map objects · '+fixedTotal.toFixed(2)+' NM':
   'Measurement NOT SAVED locally — export Project JSON before refreshing');
  revealSavedWorkspace();
  highlightWorkspaceEntry('measurement',measures.at(-1));
@@ -2122,7 +2198,7 @@ async function addMarkerFromContext(){
  objects.push(marker);
  const persisted=await save();draw();
  notifyWorkspace(persisted?
-  name+' added to Your Workspace':
+  name+' added to Map objects':
   'Marker visible in this tab but NOT SAVED — export Project JSON before refreshing');
  revealSavedWorkspace(false);
 }
@@ -2238,7 +2314,7 @@ let projectStore,storageBackend='',pendingSaves=0,saveSequence=0,projectUnsaved=
 function updateStorageInfo(){
  const size=new Blob([JSON.stringify({objects,measures})]).size;
  $('storageInfo').textContent='Current project: '+(size/1024).toFixed(1)+' KB · '+
-  (storageBackend==='IndexedDB'?'Extended browser storage':storageBackend==='localStorage'?'Basic browser storage':'Storage not yet verified')+'. Workspace and History are included.';
+  (storageBackend==='IndexedDB'?'Extended browser storage':storageBackend==='localStorage'?'Basic browser storage':'Storage not yet verified')+'. Map objects and History are included.';
 }
 function openProjectStorage(){
  openToolPanel('panel-project');$('panel-storage').open=true;
@@ -2300,15 +2376,16 @@ window.addEventListener('beforeunload',event=>{
 });
 async function deleteAll(){
  const active=objects.filter(o=>!o.archived);
+ const activeCount=poligonObjectRows(objects).filter(x=>!x.item.archived).length;
  if(!active.length){notifyWorkspace('No active objects to archive');return}
- if(!confirm('Move '+active.length+' active object(s) to History? All objects will remain stored.'))return;
+ if(!confirm('Move '+activeCount+' active object(s) to History? All objects will remain stored.'))return;
  const now=new Date().toISOString();
  for(const o of active){o.archived=true;o.archivedAt=now;o.visible=false;o.autoLoad=false}
  resetEditor();
  const persisted=await save();
  draw();
  notifyWorkspace(persisted?
-  active.length+' object(s) moved to History — nothing deleted':
+  activeCount+' object(s) moved to History — nothing deleted':
   'Archive not persisted — export Project JSON before refreshing');
 }
 function download(n,c,t){let u=URL.createObjectURL(new Blob([c],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
@@ -2326,6 +2403,13 @@ function exportKML(){
   const legend=document.createElement('legend');const first=items[0];
   legend.textContent=first.driftGroupId?'Drift '+poligonDriftHours(first.driftHours)+(first.driftForecastTime?' · '+first.driftForecastTime+' UTC':''):key==='measurements'?'Measurements':'Map objects';
   field.append(legend);
+  if(first.driftGroupId){
+   const label=document.createElement('label');label.className='kml-item';
+   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.dataset.exportGroup=first.driftGroupId;
+   const text=document.createElement('span');text.textContent=first.driftName||'Drift '+poligonDriftHours(first.driftHours);
+   const note=document.createElement('small');note.textContent='Complete calculation · incident, datum and drift triangle';text.append(note);label.append(checkbox,text);field.append(label);
+   checkbox.addEventListener('change',updateKmlSelection);host.append(field);continue;
+  }
   const groupLabel=document.createElement('label');groupLabel.className='kml-item kml-select-group';
   const groupCheck=document.createElement('input');groupCheck.type='checkbox';
   groupLabel.append(groupCheck,document.createTextNode('Select this group'));field.append(groupLabel);
@@ -2343,24 +2427,28 @@ function exportKML(){
  if(!kmlExportSnapshot.length){const empty=document.createElement('p');empty.textContent='No visible objects or measurements on the map to export.';host.append(empty)}
  updateKmlSelection();if(!$('kmlExportDialog').open)$('kmlExportDialog').showModal();
 }
+function selectedKmlEntries(){
+ const ids=new Set([...$('kmlExportList').querySelectorAll('[data-export-id]:checked')].map(c=>c.dataset.exportId));
+ const groups=new Set([...$('kmlExportList').querySelectorAll('[data-export-group]:checked')].map(c=>c.dataset.exportGroup));
+ return kmlExportSnapshot.filter(item=>item.driftGroupId?groups.has(item.driftGroupId):ids.has(item.exportId));
+}
 function updateKmlSelection(){
- const count=$('kmlExportList').querySelectorAll('[data-export-id]:checked').length;
- $('kmlExportCount').textContent=count+' of '+kmlExportSnapshot.length+' selected';$('kmlExportConfirm').disabled=count===0;
+ const count=$('kmlExportList').querySelectorAll('[data-export-id]:checked,[data-export-group]:checked').length;
+ const all=$('kmlExportList').querySelectorAll('[data-export-id],[data-export-group]').length;
+ $('kmlExportCount').textContent=count+' of '+all+' selected';$('kmlExportConfirm').disabled=count===0;
 }
 function selectKmlItems(mode){
- const byId=new Map(kmlExportSnapshot.map(item=>[item.exportId,item]));
- $('kmlExportList').querySelectorAll('[data-export-id]').forEach(c=>{const item=byId.get(c.dataset.exportId);c.checked=mode==='all'||mode==='visible'&&item.selected});
- $('kmlExportList').querySelectorAll('fieldset').forEach(field=>field.syncSelection());updateKmlSelection();
+ $('kmlExportList').querySelectorAll('[data-export-id],[data-export-group]').forEach(c=>c.checked=mode!=='none');
+ $('kmlExportList').querySelectorAll('fieldset').forEach(field=>field.syncSelection?.());updateKmlSelection();
 }
 function confirmKmlExport(){
- const ids=new Set([...$('kmlExportList').querySelectorAll('[data-export-id]:checked')].map(c=>c.dataset.exportId));
- try{const xml=buildPoligonKML(kmlExportSnapshot.filter(item=>ids.has(item.exportId)));download('Poligon.kml',xml,'application/vnd.google-earth.kml+xml');$('kmlExportDialog').close()}
+ try{const xml=buildPoligonKML(selectedKmlEntries());download('Poligon.kml',xml,'application/vnd.google-earth.kml+xml');$('kmlExportDialog').close()}
  catch(error){$('kmlExportError').textContent=String(error.message||error)}
 }
 function exportJSON(){download('Poligon-project.json',JSON.stringify({objects,measures},null,2),'application/json');$('backupNote').textContent='Current project backup download requested. '+(projectUnsaved?'Browser saving still needs attention.':'Your browser data has not been removed.');}
 function normalizeProjectObjects(data){
  if(!Array.isArray(data))throw Error('Invalid project object list');
- return data.map(o=>{
+ return normalizeDriftGroupState(data.map(o=>{
   if(!Array.isArray(o?.points)||!o.points.length)throw Error('Invalid object geometry');
   const points=o.points.map(p=>{
    if(!Array.isArray(p)||p.length<2||!Number.isFinite(Number(p[0]))||!Number.isFinite(Number(p[1]))||
@@ -2377,7 +2465,7 @@ function normalizeProjectObjects(data){
    autoLoad:o.autoLoad===true,archived:o.archived===true,
    visible:o.visible!==false
   };
- });
+ }));
 }
 function normalizeProjectMeasures(data){
  if(!Array.isArray(data))throw Error('Invalid project measurement list');
@@ -2405,7 +2493,7 @@ async function importKML(event){
    (persisted?'Saved on this device.':'Browser saving failed. Save JSON before refreshing.')+
    (result.warnings.length?' '+result.warnings.join(' '):'');
   status.classList.toggle('import-error',!persisted);
-  notifyWorkspace(persisted?'KML imported · '+result.objects.length+' objects added to Workspace':'KML imported but NOT SAVED locally — Save JSON before refreshing.');
+  notifyWorkspace(persisted?'KML imported · '+result.objects.length+' objects added to Map objects':'KML imported but NOT SAVED locally — Save JSON before refreshing.');
  }catch(error){status.textContent='KML not imported: '+error.message;status.classList.add('import-error')}
  finally{input.value=''}
 }
@@ -2420,7 +2508,7 @@ function importJSON(e){
   const restored=normalizeProjectObjects(rawObjects);
   const restoredMeasures=normalizeProjectMeasures(rawMeasures);
   if((objects.length||measures.length)&&!confirm(
-    'Loading this JSON will replace the current Workspace AND History in this browser. '+
+    'Loading this JSON will replace the current Map objects AND History in this browser. '+
     'Export a backup first if you wish to keep those records. Continue?'))return;
   if(measurementEdit?.dirty&&!confirm('Discard unsaved measurement edits and load this project?'))return;
   if(storageProtectionReason&&!confirm(
@@ -2604,7 +2692,12 @@ function driftSnapshotFor(state){
  });
 }
 function upsertDriftScenario(plan,scenarioId,forecastTime){
+ const previousGroup=poligonDriftGroups(objects).get(scenarioId);
  const items=createDriftScenarioItems(plan,scenarioId,forecastTime);
+ for(const item of items){
+  if(previousGroup?.item.driftName)item.driftName=previousGroup.item.driftName;
+  if(item.driftRole==='datum')item.driftPlan=JSON.parse(JSON.stringify(plan));
+ }
  for(const item of items){
   const index=objects.findIndex(o=>o.driftGroupId===scenarioId&&o.driftRole===item.driftRole);
   if(index<0)objects.push(item);
@@ -2614,10 +2707,11 @@ function upsertDriftScenario(plan,scenarioId,forecastTime){
    objects[index]={...previous,...item,createdAt:previous.createdAt||item.createdAt,autoLoad:previous.autoLoad===true,visible:previous.visible!==false,color:previous.color||item.color,name:previous.name===standard?item.name:previous.name};
   }
  }
+ normalizeDriftGroupState(objects);
  draw();
  const sequence=++driftSaveSequence;
- $('driftSavedStatus').textContent='Saving incident, datum and drift lines…';
- save().then(ok=>{if(sequence!==driftSaveSequence)return;$('driftSavedStatus').textContent=ok?'Saved in Workspace: INCIDENT START, '+items[1].name+' and 3 drift lines.':'Not saved on this device. Export KML or JSON before refreshing.'});
+ $('driftSavedStatus').textContent='Saving drift calculation…';
+ save().then(ok=>{if(sequence!==driftSaveSequence)return;$('driftSavedStatus').textContent=ok?'Saved as one drift calculation in Map objects.':'Not saved on this device. Export KML or JSON before refreshing.'});
 }
 let driftSaveSequence=0;
 function removeDriftLayer(){
@@ -2735,21 +2829,20 @@ function driftArrowHead(layer,start,end,color){
  }).addTo(layer);
 }
 function redrawDriftArrowheads(){
- if(!driftOverlay||!map.hasLayer(driftOverlay.layer))return;
- const overlay=driftOverlay;
- if(overlay.arrowLayer)overlay.layer.removeLayer(overlay.arrowLayer);
- overlay.arrowLayer=L.layerGroup().addTo(overlay.layer);
- const p=overlay.plan;
- for(const role of ['current','leeway','total']){
-  const item=objects.find(o=>o.driftGroupId===overlay.scenarioId&&o.driftRole===role&&!o.archived&&o.visible!==false);
-  if(item?.points.length>=2)driftArrowHead(overlay.arrowLayer,item.points[0],item.points.at(-1),item.color);
+ if(savedDriftArrowLayer)group.removeLayer(savedDriftArrowLayer);
+ savedDriftArrowLayer=L.layerGroup().addTo(group);
+ for(const item of objects){
+  if(!item.driftGroupId||item.archived||item.visible===false||!['current','leeway','total'].includes(item.driftRole)||item.points.length<2)continue;
+  driftArrowHead(savedDriftArrowLayer,item.points[0],item.points.at(-1),item.color);
  }
 }
 function drawDriftOverlay(plan,forecastTime,fit=true){
- const old=driftOverlay,wasActive=!!old;
+ const old=driftOverlay;
+ const sameCalculation=old&&old.forecastTime===forecastTime&&old.plan.start.every((x,i)=>Math.abs(x-plan.start[i])<1e-9);
+ const wasActive=!!sameCalculation;
  removeDriftLayer();
  const layer=L.layerGroup().addTo(map);
- const scenarioId=old?.scenarioId||(globalThis.crypto?.randomUUID?.()||'drift-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ const scenarioId=(sameCalculation?old.scenarioId:null)||(globalThis.crypto?.randomUUID?.()||'drift-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  driftOverlay={layer,plan,forecastTime,scenarioId,arrowLayer:null,visible:true,newlyCreated:!wasActive};
  upsertDriftScenario(plan,scenarioId,forecastTime);
  // Saved objects supply both points and the three named lines. This layer only adds arrowheads/progress markers.
@@ -3018,7 +3111,7 @@ async function initializeSavedWorkspace(){
    catch(error){problems.push('Measurement '+(i+1)+': '+error.message)}
   });
   const now=new Date().toISOString();
-  objects=goodObjects.map(o=>{
+  objects=normalizeDriftGroupState(goodObjects).map(o=>{
    const archived=o.archived===true||!o.autoLoad;
    return {...o,archived,visible:!archived,
     archivedAt:archived?(o.archivedAt||now):o.archivedAt};
@@ -3042,7 +3135,7 @@ async function initializeSavedWorkspace(){
   }
  }catch(error){
   storageDataDamaged=true;
-  console.warn('Workspace restore failed; original project was not overwritten',error);
+  console.warn('Map objects restore failed; original project was not overwritten',error);
   storageProtectionReason='Saved project could not be loaded: '+String(error.message||error)+'.';
   showStorageWarning('Saved data could not be loaded. The original copy is protected. Export it before importing a replacement.',storageProtectionReason);
  }
