@@ -694,6 +694,15 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 .leaflet-tooltip.measure-ruler-north{background:#123c5090;border:0;box-shadow:none;padding:1px 3px;color:#d4edf4;font:bold 9px Arial;pointer-events:none}
 #measureHud{display:none!important}
 #mapMenuCoordinates{color:#b9e9ee;line-height:1.65}
+
+.leaflet-tooltip.measure-range-label{background:#112c36e8;color:#8edbe4;border:0;border-radius:4px;padding:3px 5px;box-shadow:0 1px 5px #10253630;font:bold 10px/1.2 Arial;pointer-events:none}
+.leaflet-tooltip.measure-range-label:before{display:none}
+.leaflet-tooltip.measure-cursor-total{border-color:#79d2de99;padding:6px 8px}
+.ruler-preview-total{font:11px/1.35 Arial;color:#d8f2f5}
+.ruler-preview-total strong{color:#e5f8f9;font-weight:750}
+
+.leaflet-tooltip.measure-waypoint-number{background:transparent;border:0;box-shadow:none;padding:0;color:#e6fbff;font:bold 9px Arial;pointer-events:none}
+.leaflet-tooltip.measure-waypoint-number:before{display:none}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -969,7 +978,7 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <div class="kml-actions"><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
  <div id="kmlExportList"></div><div id="kmlExportError" role="alert"></div>
  <div class="kml-footer"><span id="kmlExportCount" role="status" aria-live="polite"></span><div><button type="button" onclick="document.getElementById('kmlExportDialog').close()">Cancel</button><button id="kmlExportConfirm" type="button" onclick="confirmKmlExport()">Download KML</button></div></div>
-</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script src="drift-groups.js?v=20261212"></script><script src="map-interaction.js?v=20261212"></script><script>
+</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script src="drift-groups.js?v=20261212"></script><script src="map-interaction.js?v=20261212-rings"></script><script>
 const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
@@ -1465,8 +1474,10 @@ function setMenuOpen(open,returnFocus=false){
 }
 function openToolPanel(id,focus=false){
  if(id==='panel-object')id='panel-points';
+ if(mode==='add'&&id!=='panel-points'||mode==='weather'&&id!=='panel-weather')toggleMode('');
  const panel=$(id);if(!panel||panel.hidden)return;
  activeTool=id;
+ if(id==='workspace')$('workspace').querySelectorAll('.submenu').forEach(section=>section.open=true);
  $('workspaceQuickActions').hidden=id!=='workspace';
  for(const [toolId,title] of TOOL_PANELS){
   const tool=$(toolId),selected=toolId===id;
@@ -1512,7 +1523,7 @@ function showWorkspaceSection(kind){
  requestAnimationFrame(()=>scrollWorkspaceTo(list.closest('details')));
 }
 function highlightWorkspaceEntry(kind,entry,scroll=true){
- if(activeTool!=='workspace'||$('controls').hidden)return;
+ if(activeTool!=='workspace'||$('controls').hidden)openToolPanel('workspace');
  if(kind==='object'&&entry.driftGroupId)entry=poligonDriftGroups(objects).get(entry.driftGroupId)?.item||entry;
  selectedWorkspaceEntry={kind,entry};
  const index=(kind==='measurement'?measures:objects).indexOf(entry);
@@ -2062,8 +2073,8 @@ function clearMeasureDraftGraphics(){
 function renderMeasureMarkers(){
  activeMeasureMarkers.forEach(layer=>map.removeLayer(layer));
  activeMeasureMarkers=draft.map((p,index)=>{
-   const marker=L.circleMarker(p,{radius:5,color:'#ffcc66',weight:2,fillColor:'#1d2732',fillOpacity:1,interactive:false});
-   marker.addTo(map);
+   const marker=L.circleMarker(p,{radius:8.5,color:'#b3e5ea',weight:1.5,fillColor:'#174450',fillOpacity:1,interactive:false});
+   marker.addTo(map).bindTooltip(String(index+1),{permanent:true,direction:'center',className:'measure-waypoint-number',interactive:false}).openTooltip();
    return marker;
  });
 }
@@ -2086,25 +2097,39 @@ function measurementLabelHTML(leg,bearing,cumulative,multi=false){
  return '<div class="ruler-readout"><strong>'+leg.toFixed(2)+'<small> NM</small></strong><span>'+bearing+'</span></div>'+
   (multi?'<div class="ruler-subtotal">TOTAL '+cumulative.toFixed(2)+' NM</div>':'');
 }
-function addMeasurementLabel(layer,position,html,live=false){
+function addMeasurementLabel(layer,position,html,live=false,options={}){
  return L.tooltip({permanent:true,direction:'top',offset:[0,-12],opacity:1,interactive:false,
-  className:'measure-line-label'+(live?' measure-line-live':'')}).setLatLng(position).setContent(html).addTo(layer);
+  className:'measure-line-label'+(live?' measure-line-live':''),...options}).setLatLng(position).setContent(html).addTo(layer);
+}
+function addMeasurementRangeRings(layer,center){
+ const screen=map.latLngToContainerPoint(center),size=map.getSize();
+ const adjacent=map.containerPointToLatLng(L.point(screen.x+80,screen.y));
+ const metersPerPixel=map.distance(center,adjacent)/80;
+ const radii=poligonRangeRings(metersPerPixel,size.x,size.y);
+ if(!radii.length)return;
+ const outerPixels=radii.at(-1)*1852/metersPerPixel;
+ const labelBearing=screen.y<outerPixels+22?(screen.x>size.x*.65?225:135):(screen.x>size.x*.65?315:45);
+ // Geographic radii follow zoom and latitude; only the cursor crosshair is fixed in pixels.
+ for(let i=radii.length-1;i>=0;i--){
+  const radius=radii[i];
+  L.circle(center,{radius:radius*1852,color:'#408d9e',weight:1,opacity:i===2?.8:.5,
+   dashArray:i===2?'3 7':undefined,fill:i===2,fillColor:'#17424e',fillOpacity:.085,interactive:false})
+   .addTo(layer).bringToBack();
+  L.tooltip({permanent:true,direction:'center',className:'measure-range-label',opacity:.95,interactive:false})
+   .setLatLng(driftDestination(center,labelBearing,radius)).setContent(Number(radius.toPrecision(4))+' NM').addTo(layer);
+ }
+ L.circleMarker(center,{radius:7,color:'#a6e8ee',weight:1.5,fill:false,interactive:false}).addTo(layer);
+ for(const axis of ['x','y']){
+  const ends=[-12,12].map(offset=>map.containerPointToLatLng(L.point(screen.x+(axis==='x'?offset:0),screen.y+(axis==='y'?offset:0))));
+  L.polyline(ends,{color:'#a6e8ee',weight:1,opacity:.9,interactive:false}).addTo(layer);
+ }
 }
 function addRulerGraphics(layer,start,end,leg){
+ addMeasurementRangeRings(layer,end);
  const a=map.latLngToContainerPoint(start),b=map.latLngToContainerPoint(end);
  const dx=b.x-a.x,dy=b.y-a.y,pixels=Math.hypot(dx,dy);
  if(pixels<24||leg<.000001)return;
  const heading=trueBearing(start,end);
- L.circle(start,{radius:leg*1852,color:'#b2dbea',weight:1,opacity:.45,dashArray:'3 6',fillColor:'#afd9e5',fillOpacity:.045,interactive:false}).addTo(layer).bringToBack();
- // A fixed-size compass rose remains visible even when the full range ring leaves the viewport.
- L.circleMarker(start,{radius:43,color:'#b9dfe9',weight:1,opacity:.65,fillColor:'#123c50',fillOpacity:.10,interactive:false}).addTo(layer).bringToBack();
- for(let angle=0;angle<360;angle+=30){
-  const rad=angle*Math.PI/180;
-  const ends=[39,46].map(r=>map.containerPointToLatLng(L.point(a.x+Math.sin(rad)*r,a.y-Math.cos(rad)*r)));
-  L.polyline(ends,{color:'#d4eaf0',weight:1,opacity:.8,interactive:false}).addTo(layer);
- }
- L.tooltip({permanent:true,direction:'center',className:'measure-ruler-north',interactive:false,opacity:.9})
-  .setLatLng(map.containerPointToLatLng(L.point(a.x,a.y-57))).setContent('N').addTo(layer);
  const px=-dy/pixels,py=dx/pixels;
  for(const distance of poligonRulerSteps(leg)){
   const point=driftDestination(start,heading,distance),screen=map.latLngToContainerPoint(point);
@@ -2125,16 +2150,24 @@ function updateMeasureDisplay(cursor){
  if(!n){$('measureInfo').textContent='Click the first point. Then move across the map to measure.';return}
  measurePresentation=L.layerGroup().addTo(map);
  const moving=!!measureLiveCursor;
+ for(let i=1;i<n;i++){
+  if(!moving&&i===n-1)continue;
+  const a=draft[i-1],b=draft[i],length=dist(a,b);if(length<.000001)continue;
+  addMeasurementLabel(measurePresentation,driftDestination(a,trueBearing(a,b),length/2),measurementLabelHTML(length,bearingFormat(a,b),0));
+ }
  const from=moving?draft[n-1]:n>=2?draft[n-2]:draft[0];
  const to=measureLiveCursor||draft[n-1];
  const leg=dist(from,to),bearing=bearingFormat(from,to);
  const cumulative=total(draft)+(moving?leg:0);
+ addRulerGraphics(measurePresentation,from,to,leg);
  if(leg<.000001){
   addMeasurementLabel(measurePresentation,to,'<div class="ruler-prompt">Move to measure · right-click for options</div>',true);
  }else{
   const midpoint=driftDestination(from,trueBearing(from,to),leg/2);
-  addRulerGraphics(measurePresentation,from,to,leg);
-  addMeasurementLabel(measurePresentation,midpoint,measurementLabelHTML(leg,bearing,cumulative,cumulative-leg>.00001),true);
+  addMeasurementLabel(measurePresentation,midpoint,measurementLabelHTML(leg,bearing,0),true);
+  if(cumulative-leg>.00001)addMeasurementLabel(measurePresentation,to,
+   '<div class="ruler-preview-total">Preview total <strong>'+cumulative.toFixed(2)+' NM</strong></div>',true,
+   {direction:'left',offset:[-16,0],className:'measure-line-label measure-cursor-total'});
  }
  $('measureInfo').textContent=(moving?'Live':'Fixed')+' · '+leg.toFixed(2)+' NM · '+bearing+' · Total '+cumulative.toFixed(2)+' NM';
 }
