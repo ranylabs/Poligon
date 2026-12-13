@@ -3,7 +3,7 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 function extract(a,b){return html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));}
 function element(){return {hidden:false,disabled:false,title:'',textContent:'',value:'',classList:{add(){},remove(){},toggle(){}},scrollIntoView(){}}}
 const elements=new Map();const $=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
-const ctx=vm.createContext({$,console,Date,Error,Math,Number,Boolean,objects:[],editing:-1,plottingInProgress:false,
+const ctx=vm.createContext({$,console,Date,Error,Math,Number,Boolean,document:{querySelectorAll:()=>[]},objects:[],editing:-1,plottingInProgress:false,
  getCoordinateEditorStatus:()=>ctx.editorStatus,editorStatus:{valid:3,invalid:0},
  showPolygonIntegrity(){},points:()=>ctx.coordinates,coordinates:[[32,34],[32,35],[33,35]],
  polygonGeometryDiagnostic:()=>({kind:ctx.invalidPolygon?'crossed':'valid'}),

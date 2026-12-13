@@ -5,7 +5,7 @@ const section={open:false},card={classList:{toggle:(name,on)=>{card.selected=on}
 const controls={hidden:true},list={querySelector:()=>card};
 const nodes={controls,objectList:list,measureList:list,workspace:{querySelectorAll:()=>[card]}};
 const item={name:'Before any measurement'},ctx=vm.createContext({$:id=>nodes[id],activeTool:'panel-paste',objects:[item],measures:[],requestAnimationFrame:fn=>fn(),scrollWorkspaceTo:el=>{ctx.scrolled=el},
- openToolPanel:id=>{ctx.opened=id;ctx.activeTool=id;controls.hidden=false},poligonDriftGroups:()=>new Map([['drift',{item}]])});
+ applyWorkspaceSelection(){},openToolPanel:id=>{ctx.opened=id;ctx.activeTool=id;controls.hidden=false},poligonDriftGroups:()=>new Map([['drift',{item}]])});
 vm.runInContext(extract('function highlightWorkspaceEntry(','function notifyWorkspace('),ctx);
 ctx.highlightWorkspaceEntry('object',item);assert.equal(ctx.opened,'workspace');assert.ok(card.selected&&section.open);assert.equal(ctx.scrolled,card);
 ctx.activeTool='workspace';controls.hidden=false;ctx.opened=null;ctx.highlightWorkspaceEntry('object',item);assert.equal(ctx.opened,null);assert.ok(card.selected);
