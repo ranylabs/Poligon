@@ -719,6 +719,10 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #measureContextMenu #mapMenuAddCoordinates:disabled{opacity:.35;cursor:not-allowed}
 #measureContextMenu #mapMenuDeleteMarker{color:#ffc2c4;border-top:1px solid #79565c;margin-top:5px;white-space:normal}
 #measureContextMenu #mapMenuDeleteMarker[hidden]{display:none!important}
+
+#controls #bulkPasteShortcut{display:block;width:100%;margin:0 0 10px;min-height:36px;border:1px solid #4993a5;background:#174354;color:#d0f5fa;font-size:11px;font-weight:750;text-align:center}
+#controls #bulkPasteShortcut:hover{background:#21596d;border-color:#74cdda}
+#controls #bulkPasteShortcut[hidden]{display:none!important}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -846,7 +850,9 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <div class="row" style="margin-top:9px"><label>Color <input id="color" type="color" value="#2da6e9"></label><label>Buffer NM <input id="buffer" type="number" min="0" step=".1" value="0" style="width:78px"></label></div>
  <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Keep visible on future visits; otherwise it moves to History on refresh.</small></span></label>
 
- </div><h3 class="editor-section-title coordinates-section-title">COORDINATES</h3><div id="points"></div>
+ </div><h3 class="editor-section-title coordinates-section-title">COORDINATES</h3>
+ <button id="bulkPasteShortcut" class="bulk-paste-shortcut" type="button" onclick="openBulkCoordinates()" aria-controls="panel-paste">⧉ Paste multiple coordinates</button>
+ <div id="points"></div>
  <div class="point-editor-actions">
   <button id="addbtn" onclick="toggleMode('add')">+ From map</button>
  </div>
@@ -1186,6 +1192,7 @@ function updatePlotChoices(){
  const {valid,invalid}=getCoordinateEditorStatus();
  const editingObject=editing>=0?objects[editing]:null;
  const pointOnly=editingObject?.type==='Point';
+ $('bulkPasteShortcut').hidden=!!editingObject;
  $('addbtn').disabled=pointOnly;
  $('addbtn').title=pointOnly?'A marker has one coordinate. Choose New object to create a route or polygon.':'Add vertices by clicking the map';
  $('mapMenuAddCoordinates').disabled=pointOnly;
@@ -1301,6 +1308,11 @@ function detect(){
  if(data.assumedNE)status.classList.add('detection-assumption');
 }
 function points(){let out=[];for(let r of document.querySelectorAll('.pt')){let a=r.querySelector('.lat').value,b=r.querySelector('.lon').value;if(!a&&!b)continue;let x=parse(a,'lat'),y=parse(b,'lon');if(x===null||y===null)throw Error('Invalid coordinate: '+a+' '+b);out.push([x,y])}return out}
+function openBulkCoordinates(){
+ if(editing>=0)return;
+ openToolPanel('panel-paste');
+ $('paste').focus();
+}
 function startNewObject(){
  if(mode==='add')toggleMode('');
  resetEditor();
