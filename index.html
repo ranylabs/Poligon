@@ -703,6 +703,22 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 
 .leaflet-tooltip.measure-waypoint-number{background:transparent;border:0;box-shadow:none;padding:0;color:#e6fbff;font:bold 9px Arial;pointer-events:none}
 .leaflet-tooltip.measure-waypoint-number:before{display:none}
+
+#controls .saved-card[tabindex]{cursor:pointer}
+#controls .saved-card[tabindex]:focus-visible{outline:2px solid #78e5ed;outline-offset:2px}
+.poligon-marker-icon.map-object-selected .poligon-marker-pin path{stroke:#8ceef1;stroke-width:2.6}
+.poligon-marker-icon.map-object-selected .poligon-marker-pin svg{filter:drop-shadow(0 0 5px #55d9e3aa)}
+#controls .editor-session-bar{padding:10px;border:1px solid #3c6b7d;border-radius:8px;background:#153646;margin-bottom:13px}
+.editor-session-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#editorModeTitle{font-size:12px;overflow-wrap:anywhere;min-width:0;color:#d7f3f9}
+#controls #newObjectButton{flex:none;margin:0;min-height:34px;border:1px solid #68c9da;background:#20596b;color:#e3fbff;padding:6px 9px;font-size:11px;font-weight:750}
+#editorModeHelp{font-size:10px;color:#b8d7e2;line-height:1.5;margin:8px 0 0}
+#controls .editor-session-bar .live-edit-status{margin-top:8px;padding:6px;font-size:10px}
+#controls button:disabled{cursor:not-allowed}
+#controls #addbtn:disabled{opacity:.4}
+#measureContextMenu #mapMenuAddCoordinates:disabled{opacity:.35;cursor:not-allowed}
+#measureContextMenu #mapMenuDeleteMarker{color:#ffc2c4;border-top:1px solid #79565c;margin-top:5px;white-space:normal}
+#measureContextMenu #mapMenuDeleteMarker[hidden]{display:none!important}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -820,14 +836,18 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
       <span class="accordion-chevron" aria-hidden="true"></span>
     </summary>
     <div class="accordion-content">
+ <div class="editor-session-bar">
+  <div class="editor-session-heading"><strong id="editorModeTitle">New object</strong><button id="newObjectButton" type="button" onclick="startNewObject()" title="Start a separate object; the saved object is kept">＋ New object</button></div>
+  <p id="editorModeHelp">Plot creates a separate new object.</p>
+  <div id="liveEditStatus" class="live-edit-status" role="status" hidden><span>Name, color and buffer save automatically. Update applies coordinate changes.</span></div>
+ </div>
  <div id="panel-object" class="object-editor-settings"><h3 class="editor-section-title">OBJECT DETAILS</h3>
  <label for="name">Object name</label><input id="name" placeholder="Object name" style="width:100%" maxlength="120">
  <div class="row" style="margin-top:9px"><label>Color <input id="color" type="color" value="#2da6e9"></label><label>Buffer NM <input id="buffer" type="number" min="0" step=".1" value="0" style="width:78px"></label></div>
  <label class="autoload-setting"><input id="autoload" type="checkbox"><span><b>Show automatically on each visit</b><small>Keep visible on future visits; otherwise it moves to History on refresh.</small></span></label>
- <div id="liveEditStatus" class="live-edit-status" role="status" hidden><b>LIVE EDITING</b><span>Object details save automatically. Use Update to apply coordinate edits.</span></div>
+
  </div><h3 class="editor-section-title coordinates-section-title">COORDINATES</h3><div id="points"></div>
  <div class="point-editor-actions">
-  <button onclick="addPoint()">+ Add coordinate</button>
   <button id="addbtn" onclick="toggleMode('add')">+ From map</button>
  </div>
  <div id="plotChoice" class="plot-choice">
@@ -849,7 +869,6 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
    <button id="plotRouteButton" class="plot-main-button plot-route" type="button" onclick="plot('Route')" title="Connect the coordinates as an open route">⌁ &nbsp;Plot Route</button>
   </div>
  </div>
- <button class="quiet-action" onclick="resetEditor()">Clear editor</button>
  <p class="tool-hint">Saved objects appear in <b>Map objects</b> in Menu. Polygons close automatically; routes remain open.</p>
  </div>
   </details><details class="accordion-tool tool-panel measure-tool" id="panel-measure">
@@ -959,8 +978,9 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
  <button type="button" onclick="addMarkerFromContext()">● &nbsp;ADD MARKER</button>
  <button id="mapMenuStartMeasure" type="button" onclick="measureFromContext()">⌁ &nbsp;MEASURE</button>
  <button type="button" onclick="copyContextCoordinates()">⧉ &nbsp;COPY COORDINATES</button>
- <button type="button" onclick="addContextPointToEditor()">⊕ &nbsp;ADD COORDINATES</button>
+ <button id="mapMenuAddCoordinates" type="button" onclick="addContextPointToEditor()">⊕ &nbsp;ADD COORDINATES</button>
  <button type="button" class="context-weather-action" onclick="weatherFromContext()">≋ &nbsp;WEATHER PICKER</button>
+ <button id="mapMenuDeleteMarker" type="button" class="context-delete-marker" onclick="deleteMarkerFromContext()" hidden>Delete marker</button>
  <div id="mapDriftActions" hidden>
   <div class="context-section-title">DRIFT PREVIEW</div>
   <button id="mapDriftVisibility" type="button" onclick="toggleDriftVisibility()">◌ &nbsp;HIDE DRIFT</button>
@@ -984,17 +1004,20 @@ const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/s
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
 L.control.layers({Street:street,Ocean:ocean,Topographic:topo,Satellite:sat},{'Marine seamarks':seamarks}).addTo(map);
 let savedDriftArrowLayer=null;
-let objects=[],measures=[],mode='',draft=[],preview=null,editing=-1,selected=null,weatherPin=null,weatherPinKind=null,mapContextLatLng=null,mapContextSnapped=false,measurementEdit=null;
+let objects=[],measures=[],mode='',draft=[],preview=null,editing=-1,selected=null,weatherPin=null,weatherPinKind=null,mapContextLatLng=null,mapContextSnapped=false,mapContextMarker=null,measurementEdit=null;
 const clean=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),norm=s=>String(s).toUpperCase().replace(/[′’‘]/g,"'").replace(/[″“”]/g,'"').replace(/[º˚]/g,'°');
 function parse(s,t){s=norm(s).trim();let h=s.match(/[NSEW]/)?.[0];if(h&&!(t==='lat'?'NS':'EW').includes(h))return null;let a=s.replace(/[NSEW°'"]/g,' ').match(/[-+]?\d+(?:\.\d+)?/g);if(!a||a.length>3)return null;let d=+a[0],m=+(a[1]||0),v=+(a[2]||0);if(m>=60||v>=60)return null;let x=(Math.abs(d)+m/60+v/3600)*(h?(h==='S'||h==='W'?-1:1):d<0?-1:1);return Math.abs(x)<=(t==='lat'?90:180)?x:null}
 function ddm(x,t){let a=Math.abs(x),d=Math.floor(a),m=(a-d)*60;return String(d).padStart(t==='lat'?2:3,'0')+'°'+m.toFixed(3).padStart(6,'0')+"'"+(t==='lat'?(x>=0?'N':'S'):(x>=0?'E':'W'))}
+function isPointEditor(){return editing>=0&&objects[editing]?.type==='Point'}
 function addPoint(a='',b=''){
+ if(isPointEditor()&&$('points').childElementCount>=1)return;
  const e=document.createElement('div');e.className='pt';
  e.innerHTML='<input class="lat" dir="ltr" placeholder="Latitude"><input class="lon" dir="ltr" placeholder="Longitude"><button type="button" aria-label="Remove coordinate" onclick="removeCoordinateRow(this)">×</button>';
  e.querySelector('.lat').value=a;e.querySelector('.lon').value=b;
  $('points').appendChild(e);updatePlotChoices();
 }
 function removeCoordinateRow(button){
+ if(isPointEditor())return;
  button.parentElement.remove();updatePlotChoices();
 }
 function getCoordinateEditorStatus(){
@@ -1162,6 +1185,14 @@ function updatePlotChoices(){
  if(!single||!multiple||!help)return;
  const {valid,invalid}=getCoordinateEditorStatus();
  const editingObject=editing>=0?objects[editing]:null;
+ const pointOnly=editingObject?.type==='Point';
+ $('addbtn').disabled=pointOnly;
+ $('addbtn').title=pointOnly?'A marker has one coordinate. Choose New object to create a route or polygon.':'Add vertices by clicking the map';
+ $('mapMenuAddCoordinates').disabled=pointOnly;
+ $('mapMenuAddCoordinates').title=pointOnly?'Marker editing uses one coordinate. Choose New object to add more points.':'';
+ document.querySelectorAll('#points .pt button').forEach(button=>button.disabled=pointOnly);
+ $('editorModeTitle').textContent=editingObject?'Editing: '+editingObject.name:'New object';
+ $('editorModeHelp').textContent=editingObject?'Update changes this object. New object starts a separate one.':'Plot creates a separate new object.';
  $('plotPointCount').textContent=valid+' valid point'+(valid===1?'':'s');
  single.hidden=true;multiple.hidden=true;
  showPolygonIntegrity(null);
@@ -1180,7 +1211,7 @@ function updatePlotChoices(){
   const kind=editingObject?.type||(valid===1?'Point':'Route');
   $('singlePlotButton').textContent=(editingObject?'Update ':'Save ')+kind;
   $('singlePlotButton').disabled=kind==='Polygon'||kind==='Route'&&valid<2||kind==='Point'&&valid!==1;
-  help.textContent=$('singlePlotButton').disabled?'Keep '+(kind==='Polygon'?'at least three':kind==='Route'?'at least two':'exactly one')+' valid coordinate'+(kind==='Point'?'':'s')+' to update this '+kind+'.':kind==='Point'?'One coordinate creates a point marker.':'Two coordinates create one open line.';
+  help.textContent=$('singlePlotButton').disabled?'Keep '+(kind==='Polygon'?'at least three':kind==='Route'?'at least two':'exactly one')+' valid coordinate'+(kind==='Point'?'':'s')+' to update this '+kind+'.':kind==='Point'?(editingObject?'Marker editing: change its latitude and longitude. Additional coordinates are locked.':'One coordinate creates a point marker.'):'Two coordinates create one open line.';
   return;
  }
  multiple.hidden=false;
@@ -1270,6 +1301,12 @@ function detect(){
  if(data.assumedNE)status.classList.add('detection-assumption');
 }
 function points(){let out=[];for(let r of document.querySelectorAll('.pt')){let a=r.querySelector('.lat').value,b=r.querySelector('.lon').value;if(!a&&!b)continue;let x=parse(a,'lat'),y=parse(b,'lon');if(x===null||y===null)throw Error('Invalid coordinate: '+a+' '+b);out.push([x,y])}return out}
+function startNewObject(){
+ if(mode==='add')toggleMode('');
+ resetEditor();
+ openToolPanel('panel-points');
+ $('name').focus();
+}
 function resetEditor(){
  editing=-1;
  $('points').replaceChildren();
@@ -1280,7 +1317,8 @@ function resetEditor(){
 function beginEditObject(index){
  const o=objects[index];if(!o)return;
  if(o.driftGroupId){revealSavedWorkspace();highlightWorkspaceEntry('object',o);return}
- editing=index;
+ if(mode==='add')toggleMode('');
+ editing=index;selectedWorkspaceEntry={kind:'object',entry:o};draw();
  $('name').value=o.name||'';$('color').value=o.color||'#2da6e9';
  $('buffer').value=o.buffer||0;$('autoload').checked=o.autoLoad===true;
  $('liveEditStatus').hidden=false;
@@ -1288,12 +1326,14 @@ function beginEditObject(index){
  o.points.forEach(p=>addPoint(ddm(p[0],'lat'),ddm(p[1],'lon')));
  updatePlotChoices();
  revealAccordion('panel-points',false);
+ zoom(o.points);
  $('name').focus();$('name').scrollIntoView({behavior:'smooth',block:'center'});
 }
 async function updateEditedProperties(){
  if(editing<0||!objects[editing])return;
  const o=objects[editing];
  o.name=$('name').value.trim()||'Untitled '+o.type;
+ $('editorModeTitle').textContent='Editing: '+o.name;
  o.color=$('color').value;
  const b=Number($('buffer').value);
  o.buffer=Number.isFinite(b)?Math.max(0,b):0;
@@ -1358,6 +1398,7 @@ function geo(o){let p=o.points.map(x=>[x[1],x[0]]);return o.type==='Point'?turf.
 function dist(a,b){return map.distance(a,b)/1852}function total(p){return p.slice(1).reduce((s,x,i)=>s+dist(p[i],x),0)}
 function bindSelectable(layer, snappedPoint=null, workspaceEntry=null){
   layer.options.bubblingMouseEvents=false;
+  if(workspaceEntry)layer.poligonSelection={...workspaceEntry,weight:layer.options.weight??3,opacity:layer.options.opacity??1,fillOpacity:layer.options.fillOpacity??.2,radius:layer.options.radius};
   layer.on('click',ev=>{
     if(!mode){
       if(workspaceEntry)highlightWorkspaceEntry(workspaceEntry.kind,workspaceEntry.entry);
@@ -1434,6 +1475,7 @@ function draw(){
     if(m.points.length>2)addMeasurementLabel(group,m.points.at(-1),'<div class="ruler-subtotal">TOTAL '+total(m.points).toFixed(2)+' NM</div>');
   });
   lists();
+  applyWorkspaceSelection();
   redrawDriftArrowheads();
 }
 let workspaceToastTimer=null;
@@ -1522,10 +1564,35 @@ function showWorkspaceSection(kind){
  list.closest('details').open=true;
  requestAnimationFrame(()=>scrollWorkspaceTo(list.closest('details')));
 }
+function sameSavedEntry(a,b){return a===b||!!(a?.driftGroupId&&a.driftGroupId===b?.driftGroupId)}
+function applyWorkspaceSelection(){
+ const selected=selectedWorkspaceEntry;
+ const visit=layer=>{
+  const info=layer.poligonSelection;
+  if(info){
+   const active=!!selected&&selected.kind===info.kind&&sameSavedEntry(selected.entry,info.entry);
+   layer.getElement?.()?.classList.toggle('map-object-selected',active);
+   if(layer.setStyle)layer.setStyle({weight:info.weight+(active?2:0),opacity:active?1:info.opacity,
+    fillOpacity:active?Math.min(.6,info.fillOpacity+.08):info.fillOpacity});
+   if(layer.setRadius&&Number.isFinite(info.radius))layer.setRadius(info.radius+(active?1.5:0));
+  }
+  layer.eachLayer?.(visit);
+ };
+ group.eachLayer(visit);
+}
+function selectSavedEntry(kind,entry){
+ if(!entry||entry.archived)return;
+ selectedWorkspaceEntry={kind,entry};
+ draw();highlightWorkspaceEntry(kind,entry);
+ if(entry.visible===false){notifyWorkspace('Selected '+entry.name+' · hidden on map. Use Show to display it.');return}
+ const points=entry.driftGroupId?poligonDriftGroups(objects).get(entry.driftGroupId)?.points:entry.points;
+ if(points?.length)zoom(points);
+}
 function highlightWorkspaceEntry(kind,entry,scroll=true){
  if(activeTool!=='workspace'||$('controls').hidden)openToolPanel('workspace');
  if(kind==='object'&&entry.driftGroupId)entry=poligonDriftGroups(objects).get(entry.driftGroupId)?.item||entry;
  selectedWorkspaceEntry={kind,entry};
+ applyWorkspaceSelection();
  const index=(kind==='measurement'?measures:objects).indexOf(entry);
  const list=$(kind==='measurement'?'measureList':'objectList');
  const card=list.querySelector('[data-workspace-index="'+index+'"]');
@@ -1559,9 +1626,21 @@ function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=fa
  const card=document.createElement('article');
  card.className='saved-card'+(measure?' saved-card-measure':'')+(hidden?' hidden-object':'');
  if(index!==null)card.dataset.workspaceIndex=String(index);
- const selected=entry&&selectedWorkspaceEntry?.entry===entry;
+ const selected=entry&&sameSavedEntry(selectedWorkspaceEntry?.entry,entry);
  card.classList.toggle('workspace-selected',!!selected);
  if(selected)card.setAttribute('aria-current','true');
+ if(entry&&!entry.archived){
+  card.tabIndex=0;card.setAttribute('aria-label','Select '+name);
+  const select=()=>selectSavedEntry(measure?'measurement':'object',entry);
+  card.addEventListener('click',event=>{
+   if(event.target.closest('button,input,label,summary,a,select,textarea'))return;
+   select();
+  });
+  card.addEventListener('keydown',event=>{
+   if(event.target!==card||!['Enter',' '].includes(event.key))return;
+   event.preventDefault();select();
+  });
+ }
  card.style.setProperty('--entity-accent',accent||'#4dc3df');
  const main=document.createElement('div');main.className='saved-card-main';
  const icon=document.createElement('div');icon.className='saved-card-symbol';icon.textContent=symbol||'◇';
@@ -2173,6 +2252,7 @@ function updateMeasureDisplay(cursor){
 }
 map.on('zoomend moveend',()=>{if(mode==='measure')updateMeasureDisplay(measureLiveCursor)});
 function toggleMode(m){
+ if(m==='add'&&isPointEditor())return;
  if(measurementEdit&&m){
   if(measurementEdit.dirty&&!confirm('Discard unsaved measurement changes and switch tools?'))return;
   cancelMeasurementEdit();
@@ -2229,7 +2309,7 @@ function visibleSnapTargetAtScreen(clientX,clientY){
   if(geometry.archived||geometry.visible===false||!Array.isArray(geometry.points))continue;
   geometry.points.forEach((point,index)=>{
    const screen=map.latLngToContainerPoint(point),marker=geometry.type==='Point';
-   candidates.push({x:screen.x,y:screen.y,point,marker,pin:marker&&!geometry.driftGroupId,
+   candidates.push({entry:geometry,x:screen.x,y:screen.y,point,marker,pin:marker&&!geometry.driftGroupId,
     name:(geometry.name||'Saved point')+(marker?'':' · point '+(index+1))});
   });
  }
@@ -2245,6 +2325,9 @@ function showMeasureMenu(event){
  const snapped=target?L.latLng(target.point[0],target.point[1]):null;
  mapContextLatLng=snapped||map.mouseEventToLatLng(event);
  mapContextSnapped=!!snapped;
+ mapContextMarker=target?.entry?.type==='Point'&&!target.entry.driftGroupId?target.entry:null;
+ $('mapMenuDeleteMarker').hidden=!mapContextMarker;
+ $('mapMenuDeleteMarker').textContent=mapContextMarker?'Delete marker: '+mapContextMarker.name:'Delete marker';
  if(contextSnapHalo){map.removeLayer(contextSnapHalo);contextSnapHalo=null}
  if(snapped)contextSnapHalo=L.circleMarker(snapped,{radius:15,color:'#77e6ed',weight:2,opacity:.9,fillOpacity:.10,fillColor:'#77e6ed',interactive:false}).addTo(map);
  $('mapMenuTitle').textContent=mode==='measure'?'MEASUREMENT / MAP':'MAP ACTIONS';
@@ -2298,6 +2381,7 @@ async function addMarkerFromContext(){
 }
 
 function addContextPointToEditor(){
+ if(isPointEditor()){closeMeasureMenu();notifyWorkspace('A marker has one coordinate. Choose New object to add more points.');return}
  const target=mapContextLatLng;
  closeMeasureMenu();
  if(!target)return;
@@ -2307,6 +2391,17 @@ function addContextPointToEditor(){
  updatePlotChoices();
  revealAccordion('panel-points',true);
  notifyWorkspace('Coordinate added to the editor: '+ddm(target.lat,'lat')+' '+ddm(target.lng,'lon'));
+}
+async function deleteMarkerFromContext(){
+ const marker=mapContextMarker;closeMeasureMenu();mapContextMarker=null;
+ const index=objects.indexOf(marker);
+ if(index<0||marker.archived||marker.type!=='Point'||marker.driftGroupId)return;
+ if(!confirm('Delete marker "'+marker.name+'"?'))return;
+ objects.splice(index,1);
+ if(editing===index)resetEditor();else if(editing>index)editing--;
+ if(selectedWorkspaceEntry?.entry===marker)selectedWorkspaceEntry=null;
+ const persisted=await save();draw();
+ notifyWorkspace(persisted?'Marker deleted':'Deletion not saved — Save JSON before refreshing.');
 }
 function weatherFromContext(){
  const target=mapContextLatLng;
@@ -2328,6 +2423,7 @@ async function copyContextCoordinates(){
  }
 }
 function processMapSelection(latlng){
+  if(mode==='add'&&isPointEditor())return;
   const p=[latlng.lat,latlng.lng];
   if(mode==='add'){
     let rows=document.querySelectorAll('.pt');
