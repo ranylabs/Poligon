@@ -725,18 +725,18 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #controls #bulkPasteShortcut[hidden]{display:none!important}
 
 /* Glass surfaces: a single navy palette with crisp white labels. */
-#controls{background:rgba(6,21,34,.88);border-color:rgba(225,244,255,.14);box-shadow:0 8px 28px #071c3026;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+#controls{background:rgba(4,18,30,.72);border-color:rgba(255,255,255,.08);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff}
 #controls .app-brand{background:transparent;border-bottom-color:rgba(225,244,255,.12);backdrop-filter:none;-webkit-backdrop-filter:none}
-#controls #toolPanelTitle{color:#fff}
+#controls #toolPanelTitle{color:#fff;font-size:15px;font-weight:500}
 #controls .tool-panel input:not([type=color]),#controls .tool-panel textarea,#controls .tool-panel select{background:rgba(8,23,36,.90);border-color:rgba(210,235,250,.30);color:#fff}
 #controls input::placeholder,#controls textarea::placeholder{color:#b8cbd5;opacity:1}
 #controls .muted,#controls .tool-hint,#controls .workspace-caption,#controls .history-caption,#controls .editor-section-title,#editorModeHelp{color:#dce7ee}
 #controls .editor-session-bar,#controls .autoload-setting,#controls .plot-choice,#controls .workspace-cap-note{background:rgba(9,25,39,.42);border-color:rgba(210,235,250,.16);box-shadow:none}
 #controls .tool-panel button:not(:disabled){border:1px solid rgba(210,235,250,.24)}
 #controls .tool-panel button:focus-visible,#controls input:focus-visible,#controls textarea:focus-visible,#controls select:focus-visible{outline:2px solid #7beaf1;outline-offset:2px}
-#toolMenu button{background:rgba(4,18,30,.16);color:#fff;text-shadow:none;font-weight:400;font-size:15px;padding:6px 11px;min-height:32px;border-color:rgba(255,255,255,.04);box-shadow:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-#toolMenu button:hover,#toolMenu button:focus-visible{background:rgba(4,18,30,.28);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:none}
-#toolMenu button[aria-current=true]{background:rgba(4,27,39,.28);color:#fff;border-color:rgba(151,231,240,.16)}
+#toolMenu button{background:rgba(4,18,30,.10);color:#fff;text-shadow:none;font-weight:400;font-size:15px;padding:6px 11px;min-height:32px;border-color:rgba(255,255,255,.04);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#toolMenu button:hover,#toolMenu button:focus-visible{background:rgba(4,18,30,.20);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:none}
+#toolMenu button[aria-current=true]{background:rgba(4,18,30,.24);color:#fff;border-color:rgba(151,231,240,.16)}
 
 /* Quiet, consistent contrast across object cards and workspace controls. */
 #controls,#controls button{text-shadow:none}
@@ -753,6 +753,13 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #workspaceQuickActions .workspace-measure-jump{border-color:rgba(215,238,250,.25);color:#fff}
 #controls .saved-card-controls button{color:#fff;border-color:rgba(215,238,250,.22)}
 #controls .saved-card-controls button.card-danger{color:#f5aeb8}
+
+/* Both floating surfaces use the same clear navy treatment. */
+#controls .tool-panel button,#controls .saved-card-controls button,#controls .workspace-recover-row button,#workspaceQuickActions button,#toolBack{font-weight:500;background:rgba(4,18,30,.22);color:#fff;border-color:rgba(255,255,255,.14);box-shadow:none}
+#controls .tool-panel button:hover:not(:disabled),#controls .saved-card-controls button:hover,#controls .workspace-recover-row button:hover:not(:disabled),#workspaceQuickActions button:hover,#toolBack:hover{background:rgba(4,18,30,.40);border-color:rgba(255,255,255,.26)}
+#controls .saved-card-controls button.card-danger{color:#f5aeb8}
+#controls .workspace-heading h3,#controls .workspace-group-heading,#controls .saved-card-name,#controls .editor-section-title,#controls .plot-choice-label{font-weight:500}
+#controls .editor-session-bar,#controls .autoload-setting,#controls .plot-choice,#controls .workspace-cap-note{background:rgba(4,18,30,.18);border-color:rgba(255,255,255,.12)}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
