@@ -759,6 +759,11 @@ body.tools-pinned .map-reference-warning{left:632px;max-width:calc(100vw - 692px
 #controls .history-items .saved-card-footer .saved-card-autoload input{width:15px;height:15px}
 #controls .history-items .saved-card-drift .drift-card-details{font-size:11px}
 @media(max-width:750px){#controls{width:330px}}
+
+/* Archive preference shares the Restore/Delete action row. */
+#controls .history-items .history-inline-actions{padding-top:5px;padding-bottom:5px;align-items:center}
+#controls .history-items .history-inline-actions .saved-card-autoload{margin:0;min-height:30px;min-width:0;flex:1;gap:5px;font-size:11px;line-height:1.25;color:#c0d1dc}
+#controls .history-items .history-inline-actions .saved-card-autoload input{width:15px;height:15px;flex:0 0 15px}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1720,8 +1725,13 @@ function createSavedCard({name,type,detail,accent,symbol,hidden=false,measure=fa
  }
  card.append(main,toolbar);
  if(visitPreference){
-  const footer=document.createElement('div');footer.className='saved-card-footer';
-  footer.appendChild(visitPreference);card.appendChild(footer);
+  if(entry?.archived){
+   toolbar.classList.add('history-inline-actions');
+   toolbar.insertBefore(visitPreference,toolbar.querySelector('.card-danger'));
+  }else{
+   const footer=document.createElement('div');footer.className='saved-card-footer';
+   footer.appendChild(visitPreference);card.appendChild(footer);
+  }
  }
  return card;
 }
