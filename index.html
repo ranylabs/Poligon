@@ -724,80 +724,11 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 #controls #bulkPasteShortcut:hover{background:#21596d;border-color:#74cdda}
 #controls #bulkPasteShortcut[hidden]{display:none!important}
 
-/* Approved rounded, translucent blue interface. */
-#controls{--ui-button:rgba(54,105,151,.74);--ui-button-hover:rgba(47,94,137,.88);background:rgba(35,94,129,.50);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-#controls,#controls button{text-shadow:none}
-#controls .app-brand{background:transparent;border-bottom-color:rgba(255,255,255,.20);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:21px 21px 0 0}
-#controls #toolPanelTitle{font-size:15px;font-weight:500;color:#fff}
-#controls .tool-panel input:not([type=color]),#controls .tool-panel textarea,#controls .tool-panel select,#controls .history-search-wrap input{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.48);border-radius:10px;color:#fff}
-#controls input[type=color]{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.48);border-radius:10px}
-#controls input::placeholder,#controls textarea::placeholder{color:rgba(255,255,255,.90);opacity:1}
-#controls select option{background:#416f92;color:#fff}
-#controls .muted,#controls .tool-hint,#controls .workspace-caption,#controls .history-caption,#controls .editor-section-title,#editorModeHelp,#controls .saved-card-meta,#controls .saved-card-autoload,#controls .workspace-empty,#controls .workspace-local,#controls .plot-choice-help,#controls .autoload-setting small{color:#f3f8fc}
-#controls .editor-session-bar,#controls .autoload-setting,#controls .plot-choice,#controls .workspace-cap-note{background:rgba(36,91,127,.10);border:1px solid rgba(255,255,255,.20);border-radius:14px;box-shadow:none}
-#controls .workspace-panel::before{display:none}
-#controls .workspace-heading h3,#controls .workspace-group-heading,#controls .saved-card-name,#controls .editor-section-title,#controls .plot-choice-label{font-weight:500;color:#fff}
-#controls .saved-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.24);border-radius:14px;box-shadow:none}
-#controls .saved-card:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.45)}
-#controls .saved-card.workspace-selected{background:rgba(255,255,255,.12);border-color:#fff;outline-color:rgba(255,255,255,.8);box-shadow:none}
-#controls .saved-card-controls,#controls .saved-card-footer,#controls .saved-card-measure .saved-card-controls,#controls .saved-card-measure .saved-card-footer,#controls .history-items .saved-card-controls,#controls .history-items .saved-card-footer{background:transparent;border-color:rgba(255,255,255,.16)}
-#controls .workspace-empty{background:transparent;border-color:rgba(255,255,255,.24)}
-#controls .tool-panel button,#controls .saved-card-controls button,#controls .workspace-recover-row button,#workspaceQuickActions button,#toolBack,#controls #bulkPasteShortcut,#controls #newObjectButton{background:var(--ui-button);border:1px solid rgba(255,255,255,.78);border-radius:10px;color:#fff;font-weight:500;box-shadow:none}
-#controls .tool-panel button:hover:not(:disabled),#controls .saved-card-controls button:hover:not(:disabled),#controls .workspace-recover-row button:hover:not(:disabled),#workspaceQuickActions button:hover,#toolBack:hover,#controls #bulkPasteShortcut:hover,#controls #newObjectButton:hover{background:var(--ui-button-hover);border-color:#fff;color:#fff}
-#controls #menuClose{background:var(--ui-button);border:1px solid rgba(255,255,255,.78);color:#fff}
-#controls #menuClose:hover{background:var(--ui-button-hover);border-color:#fff}
-#controls .saved-card-controls button.card-danger{color:#ffe1e5}
-#controls .saved-card-controls button.card-danger:hover{background:#865267;color:#fff}
-#controls button:disabled{opacity:.4}
-#controls .tool-panel button:focus-visible,#controls .saved-card-controls button:focus-visible,#controls input:focus-visible,#controls textarea:focus-visible,#controls select:focus-visible,#toolMenu button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#controls .workspace-local,#controls .workspace-group-count,#controls .workspace-counter,#controls .plot-point-count{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.28);color:#fff}
-#controls input[type=checkbox]{accent-color:#5084ac}
-#workspaceQuickActions .workspace-measure-jump{border-color:rgba(255,255,255,.78);color:#fff}
+/* Floating navigation retained; work panels use their original styling. */
 #toolMenuItems{gap:17px}
 #toolMenu button{padding:6px 11px;min-height:32px;border:1px solid transparent;border-radius:999px;background:rgba(35,94,129,.14);color:#fff;font-size:15px;font-weight:400;text-shadow:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #toolMenu button:hover,#toolMenu button:focus-visible{background:rgba(35,94,129,.24);color:#fff;border-color:rgba(255,255,255,.40);box-shadow:none}
 #toolMenu button[aria-current=true]{background:rgba(35,94,129,.18);color:#fff;border-color:rgba(255,255,255,.75)}
-
-/* Usable work panels: solid surfaces, explicit fields, readable actions. */
-#controls{--ui-button:#416e90;--ui-button-hover:#315e80;background:rgba(24,53,74,.98);border-color:#55758d;font-size:14px;line-height:1.5}
-#controls .app-brand{background:#18354a;border-bottom-color:#55758d}
-#controls #toolPanelTitle{font-size:18px;font-weight:650}
-#controls .active-tool>.accordion-content{padding:16px 8px 12px}
-#controls .tool-panel label{font-size:14px;font-weight:500}
-#controls .tool-panel input:not([type=color]):not([type=checkbox]),#controls .tool-panel textarea,#controls .tool-panel select,#controls .history-search-wrap input{background:#f7fbff;color:#163247;border:1px solid #b4c8d6;border-radius:8px;font-size:15px;min-height:44px;padding:10px}
-#controls input::placeholder,#controls textarea::placeholder{color:#526b7d;opacity:1}
-#controls select option{background:#f7fbff;color:#163247}
-#controls .tool-panel input:disabled{background:#d2dde5;color:#526b7d}
-#controls .tool-panel input[type=color]{background:#f7fbff;border:1px solid #b4c8d6;border-radius:8px;min-height:44px;padding:6px}
-#controls .tool-panel input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none;accent-color:#3685c2}
-#controls #panel-object>label[for=name]{display:block;margin-bottom:6px;font-weight:600}
-#controls #panel-object>.row{align-items:flex-start;gap:14px;margin-top:14px!important}
-#controls #panel-object>.row>label{display:flex;flex-direction:column;align-items:stretch;gap:6px;font-weight:600}
-#controls #panel-object>.row>label>input{width:100%!important;max-width:none}
-#controls .editor-section-title{font-size:13px;font-weight:700;letter-spacing:.07em;margin-bottom:14px;color:#fff}
-#controls .coordinates-section-title{padding-top:18px;margin-top:12px;border-top-color:#688397}
-#controls .editor-session-bar,#controls .autoload-setting,#controls .workspace-cap-note{background:#21445d;border-color:#55758d}
-#controls .editor-session-bar{padding:12px}
-#editorModeTitle{font-size:15px}
-#controls #editorModeHelp,#controls .object-editor-settings .autoload-setting small,#controls .tool-panel .muted,#controls .tool-hint,#controls .workspace-caption,#controls .history-caption,#controls .workspace-cap-note,#controls .saved-card-meta{font-size:13px;line-height:1.55;color:#e1ecf4}
-#controls .object-editor-settings .autoload-setting b{font-size:14px;font-weight:600}
-#controls .tool-panel button,#controls .workspace-recover-row button,#workspaceQuickActions button,#toolBack,#controls #bulkPasteShortcut,#controls #newObjectButton{font-size:14px;min-height:42px;padding:9px 12px;background:var(--ui-button);border:1px solid #9cb9ce;border-radius:8px;font-weight:600}
-#controls .saved-card-controls button{font-size:13px;min-height:36px;padding:7px;background:var(--ui-button);border-color:#9cb9ce}
-#controls .saved-card-main{padding-top:12px;padding-bottom:10px}
-#controls .saved-card-name{font-size:15px;font-weight:600}
-#controls .workspace-empty,#controls .saved-card-footer .saved-card-autoload{font-size:13px}
-#controls #panel-points .pt{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;margin:8px 0}
-#controls #panel-points .pt input{font-size:14px;padding:10px 6px}
-#controls #panel-points .pt button{padding:0;min-width:32px;min-height:44px}
-#controls .coordinate-column-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;margin:14px 0 2px;color:#fff;font-size:14px;font-weight:600}
-#controls .plot-choice{background:#21445d;border:1px solid #6d90aa;border-radius:10px;padding:14px;margin-top:18px}
-#controls .plot-choice-label{font-size:13px;font-weight:700;letter-spacing:.04em}
-#controls .plot-choice-help{font-size:14px;line-height:1.55;margin:12px 0;color:#e1ecf4}
-#controls #plotPolygonButton,#controls #plotRouteButton,#controls #singlePlotButton{background:#1a70ad;border:1px solid #a9d4f3;border-radius:8px;color:#fff;font-size:15px;font-weight:700;min-height:48px;padding:12px 8px}
-#controls #plotRouteButton{background:#376987}
-#controls #plotPolygonButton:hover:not(:disabled),#controls #plotRouteButton:hover:not(:disabled),#controls #singlePlotButton:hover:not(:disabled){background:#145b8e;border-color:#fff}
-#controls #plotPolygonButton:disabled,#controls #plotRouteButton:disabled,#controls #singlePlotButton:disabled{background:#466074;color:#d0dae1;border-color:#768c9c;opacity:.65}
-#controls button:focus-visible,#controls .tool-panel input:focus-visible,#controls .tool-panel textarea:focus-visible,#controls .tool-panel select:focus-visible{outline:3px solid #a9d4f3;outline-offset:2px}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -927,7 +858,6 @@ body.tools-pinned.tool-content-open #mapProjectSummary,body.tools-pinned.tool-co
 
  </div><h3 class="editor-section-title coordinates-section-title">COORDINATES</h3>
  <button id="bulkPasteShortcut" class="bulk-paste-shortcut" type="button" onclick="openBulkCoordinates()" aria-controls="panel-paste">⧉ Paste multiple coordinates</button>
- <div class="coordinate-column-labels" aria-hidden="true"><span>Latitude</span><span>Longitude</span><span></span></div>
  <div id="points"></div>
  <div class="point-editor-actions">
   <button id="addbtn" onclick="toggleMode('add')">+ From map</button>
