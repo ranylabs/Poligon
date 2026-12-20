@@ -764,6 +764,38 @@ body.tools-pinned .map-reference-warning{left:632px;max-width:calc(100vw - 692px
 #controls .history-items .history-inline-actions{padding-top:5px;padding-bottom:5px;align-items:center}
 #controls .history-items .history-inline-actions .saved-card-autoload{margin:0;min-height:30px;min-width:0;flex:1;gap:5px;font-size:11px;line-height:1.25;color:#c0d1dc}
 #controls .history-items .history-inline-actions .saved-card-autoload input{width:15px;height:15px;flex:0 0 15px}
+
+/* Slightly wider panels and clearer floating headings. */
+#controls{width:372px}
+body.tools-pinned.tool-content-open #toolMenu{transform:translateX(392px)}
+body.tools-pinned .map-reference-warning{left:652px;max-width:calc(100vw - 712px)}
+#controls .tool-panel label,#controls .tool-panel .muted,#controls .tool-hint,#controls .workspace-caption,#controls .history-caption,#controls .workspace-cap-note{font-size:13px}
+#controls .tool-panel button{font-size:13px}
+#controls .tool-panel input:not([type=color]),#controls .tool-panel textarea,#controls .tool-panel select{font-size:14px}
+#controls #panel-points .pt input{font-size:13px}
+#controls #toolPanelTitle{font-size:14px}
+#controls .history-items .saved-card-name{font-size:14px}
+#controls .history-items .saved-card-meta,#controls .history-items .history-inline-actions .saved-card-autoload{font-size:12px}
+#toolMenu button{font-weight:550;background:rgba(20,57,82,.24)}
+#toolMenu button:hover,#toolMenu button:focus-visible{background:rgba(20,57,82,.36)}
+#toolMenu button[aria-current=true]{background:rgba(20,57,82,.32)}
+@media(max-width:750px){#controls{width:350px}}
+#measureContextMenu{width:286px;max-width:calc(100vw - 12px);max-height:calc(100dvh - 16px);overflow-y:auto;background:#122d40;backdrop-filter:none;font-size:13px}
+#measureContextMenu .context-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 3px}
+#measureContextMenu .context-data-actions button{width:100%;margin:0;min-width:0;min-height:48px;justify-content:center;gap:7px;font-size:13px;background:#24536d;color:#fff;border-color:#6096af}
+#measureContextMenu .context-data-actions button:hover{background:#316b86;border-color:#9fd0e5}
+.poligon-depth-popup .leaflet-popup-content-wrapper{background:#15364b;color:#f2f8fc;border:1px solid #628da5;border-radius:12px}
+.poligon-depth-popup .leaflet-popup-tip{background:#15364b}
+.poligon-depth-popup .leaflet-popup-close-button{color:#fff!important}
+.poligon-depth-popup .leaflet-popup-content{margin:16px;line-height:1.5}
+.depth-popup{min-width:220px;max-width:280px;font-size:13px}
+.depth-popup h3{font-size:16px;margin:0 20px 8px 0;color:#fff}
+.depth-position{font:11px/1.5 ui-monospace,monospace;color:#d0e2ee}
+.depth-value{font-size:27px;font-weight:650;margin:12px 0 2px}
+.depth-message{font-size:12px;color:#d0e2ee}
+.depth-source{margin-top:12px;padding-top:9px;border-top:1px solid #496d84;font-size:11px;color:#c3d8e6}
+.depth-source a{color:#d3eaff}
+.depth-retry{margin:9px 0 0;padding:7px 12px;background:#316b8c;color:#fff;border:1px solid #82b1ce;border-radius:6px}
 </style></head><body><div id="storageLoading" role="status">Loading saved project…</div><div id="app" inert><button id="menuToggle" type="button" aria-controls="toolMenu" aria-expanded="false" title="Show or hide map tools"><span class="menu-toggle-icon" aria-hidden="true">☰</span><span>Menu</span><span class="menu-disclosure" aria-hidden="true">▾</span></button><nav id="toolMenu" aria-label="Map tools" hidden><div id="toolMenuItems"></div></nav><button id="storageStatusButton" type="button" hidden onclick="openProjectStorage()" aria-label="Open storage and backup details"><span id="storageStatusText" role="status" aria-live="polite"></span></button><aside id="controls" aria-label="Selected map tool"><div class="app-brand">
   <div class="brand-logo" aria-hidden="true">P<span>·</span></div>
   <div class="brand-copy"><div class="brand-eyebrow">MARITIME OPERATIONS</div><div id="toolPanelTitle">Paste Coordinates</div><button id="toolBack" type="button" title="Return to the tool headings">☰ Back to tools</button><div class="brand-subtitle">Geospatial planning workspace</div></div>
@@ -1026,7 +1058,7 @@ body.tools-pinned .map-reference-warning{left:632px;max-width:calc(100vw - 692px
  <button id="mapMenuStartMeasure" type="button" onclick="measureFromContext()">⌁ &nbsp;MEASURE</button>
  <button type="button" onclick="copyContextCoordinates()">⧉ &nbsp;COPY COORDINATES</button>
  <button id="mapMenuAddCoordinates" type="button" onclick="addContextPointToEditor()">⊕ &nbsp;ADD COORDINATES</button>
- <button type="button" class="context-weather-action" onclick="weatherFromContext()">≋ &nbsp;WEATHER PICKER</button>
+ <div class="context-data-actions" aria-label="Conditions at selected point"><button id="mapMenuWeather" type="button" class="context-weather-action" onclick="weatherFromContext()">≋ <span>Weather</span></button><button id="mapMenuDepth" type="button" onclick="depthFromContext()">↧ <span>Depth</span></button></div>
  <button id="mapMenuDeleteMarker" type="button" class="context-delete-marker" onclick="deleteMarkerFromContext()" hidden>Delete marker</button>
  <div id="mapDriftActions" hidden>
   <div class="context-section-title">DRIFT PREVIEW</div>
@@ -1045,8 +1077,8 @@ body.tools-pinned .map-reference-warning{left:632px;max-width:calc(100vw - 692px
  <div class="kml-actions"><button type="button" onclick="selectKmlItems('all')">Select all</button><button type="button" onclick="selectKmlItems('none')">Clear selection</button></div>
  <div id="kmlExportList"></div><div id="kmlExportError" role="alert"></div>
  <div class="kml-footer"><span id="kmlExportCount" role="status" aria-live="polite"></span><div><button type="button" onclick="document.getElementById('kmlExportDialog').close()">Cancel</button><button id="kmlExportConfirm" type="button" onclick="confirmKmlExport()">Download KML</button></div></div>
-</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script src="drift-groups.js?v=20261212"></script><script src="map-interaction.js?v=20261212-rings"></script><script>
-const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([32.5,34.5],8),group=L.layerGroup().addTo(map);
+</dialog><div id="hud">Move mouse over map</div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script><script src="project-storage.js?v=20261211"></script><script src="map-export.js?v=20261211-workspace"></script><script src="kml-import.js?v=20261211"></script><script src="drift-groups.js?v=20261212"></script><script src="map-interaction.js?v=20261212-rings"></script><script src="bathymetry.js?v=1"></script><script>
+const $=id=>document.getElementById(id),KEY='poligon-v1',map=L.map('map',{zoomControl:false}).setView([31.8,34.2],7),group=L.layerGroup().addTo(map);
 const tiles=(name,z)=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+name+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:z,attribution:'Tiles © Esri'});
 const street=tiles('World_Street_Map',19).addTo(map),ocean=tiles('Ocean/World_Ocean_Base',16),topo=tiles('World_Topo_Map',19),sat=tiles('World_Imagery',19),seamarks=L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{attribution:'© OpenSeaMap',maxZoom:18}).addTo(map);
 L.control.layers({Street:street,Ocean:ocean,Topographic:topo,Satellite:sat},{'Marine seamarks':seamarks}).addTo(map);
@@ -2179,9 +2211,14 @@ function lists(){
  updateWorkspaceTotals();
  filterHistory();
 }
+
+function showInitialRegion(){
+ map.fitBounds([[29.2,31.8],[34.6,36.2]],{paddingTopLeft:[mapToolsLeftPadding(),45],paddingBottomRight:[35,45],maxZoom:7,animate:false});
+}
+
 function mapToolsLeftPadding(){
  if(!pinnedToolsQuery.matches)return 40;
- return activeTool&&!$('controls').hidden?632:260;
+ return activeTool&&!$('controls').hidden?652:260;
 }
 function zoom(p){map.fitBounds(L.latLngBounds(p),{paddingTopLeft:[mapToolsLeftPadding(),40],paddingBottomRight:[40,40],maxZoom:p.length===1?13:undefined})}function fitAll(){
  const pts=[...objects.filter(o=>!o.archived&&o.visible!==false).flatMap(o=>o.points),
@@ -2374,6 +2411,43 @@ function nearestVisibleVertexAtScreen(clientX,clientY){
  const target=visibleSnapTargetAtScreen(clientX,clientY);
  return target?L.latLng(target.point[0],target.point[1]):null;
 }
+const depthClient=createPoligonDepthClient();
+function depthFromContext(){
+ const target=mapContextLatLng&&{lat:mapContextLatLng.lat,lng:mapContextLatLng.lng};
+ closeMeasureMenu();
+ if(target)openDepthAt(target);
+}
+function openDepthAt(target){
+ const root=document.createElement('div');root.className='depth-popup';
+ const title=document.createElement('h3');title.textContent='Depth at selected point';
+ const position=document.createElement('div');position.className='depth-position';position.textContent=ddm(target.lat,'lat')+'  '+ddm(target.lng,'lon');
+ const value=document.createElement('div');value.className='depth-value';value.setAttribute('role','status');value.setAttribute('aria-live','polite');
+ const message=document.createElement('div');message.className='depth-message';
+ const retry=document.createElement('button');retry.type='button';retry.className='depth-retry';retry.textContent='Retry';retry.hidden=true;
+ const source=document.createElement('div');source.className='depth-source';
+ const link=document.createElement('a');link.href='https://rest.emodnet-bathymetry.eu/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='EMODnet Bathymetry';
+ source.append(link,document.createTextNode(' · terrain / seafloor model. Approximate, not a live sounding.'));
+ root.append(title,position,value,message,retry,source);
+ L.DomEvent.disableClickPropagation(root);L.DomEvent.disableScrollPropagation(root);
+ L.popup({className:'poligon-depth-popup',maxWidth:320,minWidth:250,autoPan:true,autoPanPadding:L.point(25,35)}).setLatLng(target).setContent(root).openOn(map);
+ let token=0;
+ async function load(){
+  const current=++token;value.textContent='Loading…';message.textContent='';retry.hidden=true;
+  try{
+   const result=await depthClient.sample(target.lat,target.lng);
+   if(!root.isConnected||current!==token)return;
+   if(result.kind==='depth'){value.textContent='≈ '+Math.round(result.depth).toLocaleString('en-US')+' m';message.textContent='Below sea level · model estimate';}
+   else if(result.kind==='land'){value.textContent='+'+Math.round(result.elevation).toLocaleString('en-US')+' m';message.textContent='Land elevation above sea level. No sea depth at this point.';}
+   else{value.textContent='Near sea level';message.textContent='No reliable water-depth estimate at the shoreline.';}
+  }catch(error){
+   if(!root.isConnected||current!==token)return;
+   value.textContent='Depth unavailable';message.textContent=error.message;retry.hidden=false;
+  }
+ }
+ retry.addEventListener('click',load);load();
+}
+
+
 function showMeasureMenu(event){
  const menu=$('measureContextMenu'), box=map.getContainer().getBoundingClientRect();
  const target=visibleSnapTargetAtScreen(event.clientX,event.clientY);
@@ -2458,6 +2532,7 @@ async function deleteMarkerFromContext(){
  const persisted=await save();draw();
  notifyWorkspace(persisted?'Marker deleted':'Deletion not saved — Save JSON before refreshing.');
 }
+
 function weatherFromContext(){
  const target=mapContextLatLng;
  closeMeasureMenu();
@@ -3392,9 +3467,7 @@ async function initializeSavedWorkspace(){
 initializeSavedWorkspace().finally(()=>{
  if($('historySearch'))$('historySearch').value='';
  addPoint();draw();
- const initialVisible=[...objects.filter(o=>!o.archived&&o.visible!==false).flatMap(o=>o.points),
-  ...measures.filter(m=>!m.archived&&m.visible!==false).flatMap(m=>m.points)];
- if(initialVisible.length)zoom(initialVisible);
+ showInitialRegion();
  $('app').inert=false;$('storageLoading').hidden=true;
 });
 

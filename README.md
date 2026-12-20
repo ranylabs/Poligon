@@ -1,2 +1,0 @@
-# Poligon
-Poligon

@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {poligonDepthSample,createPoligonDepthClient}=require('../bathymetry.js');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+(async()=>{
+ assert.equal(poligonDepthSample({avg:-1293.9182}).depth,1293.9182);
+ assert.equal(poligonDepthSample({avg:770.9469}).kind,'land');
+ assert.equal(poligonDepthSample({avg:0}).kind,'shore');
+ for(const avg of [null,undefined,'-100',NaN,Infinity,-99999])assert.throws(()=>poligonDepthSample({avg}));
+ let calls=0,requestUrl='';
+ const client=createPoligonDepthClient({fetchImpl:async url=>{calls++;requestUrl=url;await Promise.resolve();return {ok:true,json:async()=>({avg:-150})}}});
+ const [a,b]=await Promise.all([client.sample(32.5,34.3),client.sample(32.5,34.3)]);
+ assert.equal(a.depth,150);assert.equal(b.depth,150);assert.equal(calls,1);
+ assert.equal(new URL(requestUrl).searchParams.get('geom'),'POINT(34.3 32.5)');
+ await client.sample(32.5,34.3);assert.equal(calls,1);
+ await assert.rejects(client.sample(91,34),/Invalid depth location/);
+ let failures=0;
+ const unavailable=createPoligonDepthClient({fetchImpl:async()=>{failures++;return {ok:false,status:429}}});
+ await assert.rejects(unavailable.sample(32,34),/busy/);await assert.rejects(unavailable.sample(32,34),/busy/);assert.equal(failures,2);
+ const timeout=createPoligonDepthClient({timeoutMs:5,fetchImpl:(_,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'}))))});
+ await assert.rejects(timeout.sample(32,34),/timed out/);
+ let fit,homeCalls=0,zoomCalls=0;
+ const nodes={app:{inert:true},storageLoading:{hidden:false},historySearch:{value:'old'}};
+ const ctx=vm.createContext({map:{fitBounds:(bounds,options)=>{fit={bounds,options}}},mapToolsLeftPadding:()=>652,
+  $:id=>nodes[id],addPoint(){},draw(){},showInitialRegion(){homeCalls++},zoom(){zoomCalls++}});
+ const home=html.slice(html.indexOf('function showInitialRegion(){'),html.indexOf('function mapToolsLeftPadding(){'));
+ vm.runInContext(home+'showInitialRegion();',ctx);
+ assert.ok(fit.bounds[0][0]<29.55&&fit.bounds[1][0]>33.3&&fit.bounds[0][1]<33);assert.equal(fit.options.maxZoom,7);
+ ctx.showInitialRegion=()=>homeCalls++;
+ const start=html.indexOf('initializeSavedWorkspace().finally(()=>{')+'initializeSavedWorkspace().finally('.length;
+ const end=html.indexOf('\n});',start)+2;
+ vm.runInContext('('+html.slice(start,end)+')()',ctx);
+ assert.equal(homeCalls,1);assert.equal(zoomCalls,0);assert.equal(nodes.app.inert,false);assert.equal(nodes.storageLoading.hidden,true);
+ const context=vm.createContext({mapContextLatLng:{lat:32.5,lng:34.3},closeMeasureMenu(){context.mapContextLatLng=null},openDepthAt:point=>{context.received=point}});
+ vm.runInContext(html.slice(html.indexOf('function depthFromContext(){'),html.indexOf('function openDepthAt('))+'depthFromContext();',context);
+ assert.equal(context.received.lat,32.5);assert.equal(context.received.lng,34.3);
+ console.log('Depth and opening-view checks passed: signed values, missing/land/shore data, lon/lat order, caching, retry, timeout, regional startup and captured context location.');
+})().catch(error=>{console.error(error);process.exitCode=1});
