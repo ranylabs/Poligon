@@ -1,0 +1,23 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const source=html.slice(html.indexOf('async function setObjectAlways('),html.indexOf('async function archiveObject('));
+const checkbox={checked:false};
+const ctx=vm.createContext({objects:[],measures:[],editing:-1,$:()=>checkbox,save:async()=>true,draw(){},notifyWorkspace(){},changeDriftGroup(...args){ctx.groupAction=args}});
+vm.runInContext(source,ctx);
+(async()=>{
+ const object={name:'Archived area',archived:true,visible:false,autoLoad:false,points:[[32,34],[33,35],[32,35]]};
+ const measure={name:'Archived distance',archived:true,visible:false,autoLoad:false,points:[[32,34],[33,35]]};
+ ctx.objects=[object];ctx.measures=[measure];ctx.editing=0;
+ const original=JSON.stringify(object.points);
+ await ctx.setObjectAlways(0,true);
+ assert.equal(object.archived,false);assert.equal(object.visible,true);assert.equal(object.autoLoad,true);assert.equal(checkbox.checked,true);assert.equal(JSON.stringify(object.points),original);
+ await ctx.setObjectAlways(0,false);
+ assert.equal(object.autoLoad,false);assert.equal(object.archived,false);assert.equal(object.visible,true);
+ await ctx.setMeasureAlways(0,true);
+ assert.equal(measure.archived,false);assert.equal(measure.visible,true);assert.equal(measure.autoLoad,true);
+ await ctx.setMeasureAlways(0,false);
+ assert.equal(measure.autoLoad,false);assert.equal(measure.archived,false);
+ ctx.objects=[{driftGroupId:'group-1'}];await ctx.setObjectAlways(0,true);
+ assert.equal(JSON.stringify(ctx.groupAction),JSON.stringify(['group-1','pin',true]));
+ console.log('History preference checks passed: checkbox restores and pins archived objects and measurements, unpins without immediate archive, and updates complete drift groups.');
+})().catch(error=>{console.error(error);process.exitCode=1});
