@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>KML import checks</title>
+<h1>KML import checks</h1><pre id="result">Running…</pre>
+<script src="../kml-import.js"></script><script src="../map-export.js"></script>
+<script>
+try {
+ let checks=0;
+ const assert=(ok,message)=>{if(!ok)throw Error(message);checks++};
+ const wrap=s=>'<kml xmlns="http://www.opengis.net/kml/2.2"><Document>'+s+'</Document></kml>';
+ const point='<Point><coordinates>34.5,32.5,0</coordinates></Point>';
+ const placemark=g=>'<Placemark><name>Test &amp; area</name>'+g+'</Placemark>';
+ let data=parsePoligonKML(wrap(placemark(point)));
+ assert(data.objects[0].points[0][0]===32.5&&data.objects[0].points[0][1]===34.5,'Longitude / latitude order');
+ assert(data.objects[0].name==='Test & area','Escaped names');
+ assert(data.objects[0].visible&&!data.objects[0].archived&&!data.objects[0].autoLoad,'Current visit visibility');
+ const ring='<Polygon><outerBoundaryIs><LinearRing><coordinates>34,32 35,32 35,33 34,32</coordinates></LinearRing></outerBoundaryIs></Polygon>';
+ data=parsePoligonKML(wrap('<Style id="green"><LineStyle><color>ff00ff00</color></LineStyle></Style><StyleMap id="map"><Pair><key>normal</key><styleUrl>#green</styleUrl></Pair></StyleMap><Placemark><name>Mixed</name><styleUrl>#map</styleUrl><MultiGeometry>'+point+'<LineString><coordinates>34,32 35,33</coordinates></LineString>'+ring+'</MultiGeometry></Placemark>'));
+ assert(data.objects.length===3,'MultiGeometry flattening');
+ assert(data.objects[1].color==='#00ff00','Shared StyleMap color');
+ assert(data.objects[2].points.length===3,'Duplicate closing point removed');
+ assert(data.objects[2].name==='Mixed · 3','Distinct multipart names');
+ const original=[{name:'Area & <A>',type:'Polygon',points:[[32,34],[32,35],[33,35]],color:'#123456'}, {name:'Track',type:'Route',points:[[32,34],[33,35]],color:'#abcdef'}, {name:'Pin',type:'Point',points:[[32.5,34.5]],color:'#112233'}];
+ const round=parsePoligonKML(buildPoligonKML(original));
+ assert(round.objects.length===3,'Export / import round trip count');
+ original.forEach((x,i)=>{assert(JSON.stringify(x.points)===JSON.stringify(round.objects[i].points),'Round trip geometry');assert(x.color===round.objects[i].color,'Round trip color');assert(x.name===round.objects[i].name,'Round trip name')});
+ const hole=ring.replace('</Polygon>','<innerBoundaryIs><LinearRing><coordinates>34.1,32.1 34.2,32.1 34.2,32.2 34.1,32.1</coordinates></LinearRing></innerBoundaryIs></Polygon>');
+ data=parsePoligonKML(wrap(placemark(point)+placemark(hole)+placemark('<Point><coordinates>34,92</coordinates></Point>')+'<NetworkLink><Link><href>https://example.com/data.kml</href></Link></NetworkLink>'));
+ assert(data.objects.length===1&&data.skipped===2&&data.warnings.length===3,'Partial import reports invalid, hole and network link omissions');
+ for(const raw of ['bad xml','<kml><broken></kml>','<!DOCTYPE kml [<!ENTITY x "x">]>'+wrap(placemark(point)),wrap(placemark('<Point><coordinates>,32</coordinates></Point>')),wrap(placemark('<LineString><coordinates>34,32</coordinates></LineString>'))]) {
+  let rejected=false;try{parsePoligonKML(raw)}catch{rejected=true}assert(rejected,'Malformed or unsupported input rejected');
+ }
+ assert(parsePoligonKML('<k:kml xmlns:k="http://www.opengis.net/kml/2.2"><k:Placemark><k:Point><k:coordinates>34,32</k:coordinates></k:Point></k:Placemark></k:kml>').objects.length===1,'Prefixed KML namespace');
+ document.querySelector('#result').textContent='PASS · '+checks+' checks: geometry, names, colors, StyleMap, MultiGeometry, coordinate validation, partial import warnings and KML round trip.';
+}catch(error){document.querySelector('#result').textContent='FAIL · '+error.stack}
+</script>

@@ -1,0 +1,1032 @@
+{
+  "type": "FeatureCollection",
+  "name": "Eastern Mediterranean SAR/FIR reference — partial, not operational boundaries",
+  "metadata": {
+    "version": "2026-11-22-reference-v5-israel-geodesic-arc-and-coast-shape",
+    "datum": "WGS84",
+    "coordinate_order": "longitude,latitude",
+    "status": "Partially verified East Mediterranean FIR-linked SRR references. Exact Malta FIR polygon added; Greece southern/western FIR boundary added; Lebanon partial ICAO 2023 FIR arc reference. ISR & EGY remain partial. Not a complete or validated maritime SRR collection.",
+    "sources": [
+      "https://www.mcw.gov.cy/mcw/dca/AIS/ais.nsf/All/455773618044F4C9C2257C7E00234503/$file/LC_Amdt_A_2024_004_en.pdf",
+      "https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-2.1-en-GB.html",
+      "https://www.icao.int/MID/Documents/2014/ATM%20SG1/WP%207.pdf",
+      "https://treaties.un.org/doc/Publication/UNTS/Volume%202981/v2981.pdf",
+      "https://www.imo.org/en/OurWork/Safety/Pages/GlobalSARPlan.aspx",
+      "https://www.transport.gov.mt/LM_AIP_2026_83_EFF_11_JUN_2026-2.pdf-f11582",
+      "https://hnhs.gr/wp-content/uploads/2024/12/2025_AnnualNM_EN.pdf",
+      "https://www.eurocontrol.int/archive_download/all/node/14170",
+      "https://www.icao.int/MID/Documents/2023/ATM%20SG9/WP5.pdf",
+      "https://www.ngdc.noaa.gov/mgg/shorelines/shorelines.html",
+      "https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-4.1-en-GB.html"
+    ],
+    "caution": "Israel's northern offshore line now uses coast-derived curvature, constrained by official AIP endpoints, but is only cartographic approximation. ISR remains an open line; this is not verified GISIS SRR data.",
+    "source_review": "Israel AIP effective 2026-08-06; Cyprus AIP 2026-05-14; Egypt ICAO 2014 (not current); IMO GMDSS Manual 2024 provisional SRRs warning. Malta AIP 2026 ENR 2.1+GEN3.6; Greek Hydrographic Notice 14/2025+Greece ENR 2.1; ICAO 2023 Beirut FIR coordinates."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "cyprus-nicosia-fir-2026",
+      "properties": {
+        "name": "Cyprus / Nicosia FIR — 2026 AIP (SAR reference)",
+        "country": "Cyprus",
+        "region": "Nicosia",
+        "kind": "FIR-linked SRR reference",
+        "completeness": "FIR outline with interpolated arcs",
+        "geometry_status": "reference_digitalization",
+        "color": "#d576a6",
+        "source_date": "2026-05-14",
+        "notes": "FIR in 2026 Cyprus AIP ENR 2.1, matching minute-level boundary description. SAR responsibility agreement links Nicosia FIR and Cyprus SAR, but the IMO notes disputed/provisional segments involving Türkiye and Greece. For situational awareness, not authoritative maritime SRR boundary.",
+        "source_url": "https://www.mcw.gov.cy/mcw/dca/ais/ais.nsf/All/455773618044F4C9C2257C7E00234503/$file/LC_Amdt_A_2026_002_en.pdf",
+        "status": "PUBLISHED_AIP_ROUNDED_WITH_GEODESIC_ARCS",
+        "confidence": "2026 AIP FIR outline at minute resolution; 45/46 NM published arcs geodesically interpolated. CTA has more precise coordinates but is a different aviation area; not substituted here."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              33.9833333,
+              31.8333333
+            ],
+            [
+              30,
+              33.5
+            ],
+            [
+              30,
+              36.0833333
+            ],
+            [
+              33.55,
+              35.9166667
+            ],
+            [
+              35.6666667,
+              35.9166667
+            ],
+            [
+              35.4833333,
+              35.5833333
+            ],
+            [
+              35.6,
+              35.4166667
+            ],
+            [
+              35.7,
+              35.2666667
+            ],
+            [
+              35.6333333,
+              34.9166667
+            ],
+            [
+              35.7166667,
+              34.6333333
+            ],
+            [
+              35.6,
+              34.55
+            ],
+            [
+              35.5228387,
+              34.5487816
+            ],
+            [
+              35.4464328,
+              34.5488726
+            ],
+            [
+              35.3702941,
+              34.5436368
+            ],
+            [
+              35.2949736,
+              34.5331123
+            ],
+            [
+              35.2210162,
+              34.5173751
+            ],
+            [
+              35.1489558,
+              34.4965391
+            ],
+            [
+              35.0793118,
+              34.4707551
+            ],
+            [
+              35.0125847,
+              34.4402093
+            ],
+            [
+              34.9492525,
+              34.4051221
+            ],
+            [
+              34.8897671,
+              34.3657464
+            ],
+            [
+              34.8345508,
+              34.3223657
+            ],
+            [
+              34.7839935,
+              34.2752918
+            ],
+            [
+              34.7384496,
+              34.2248625
+            ],
+            [
+              34.698236,
+              34.1714389
+            ],
+            [
+              34.6636299,
+              34.115403
+            ],
+            [
+              34.6348665,
+              34.0571546
+            ],
+            [
+              34.6121386,
+              33.9971085
+            ],
+            [
+              34.5955944,
+              33.9356913
+            ],
+            [
+              34.5853379,
+              33.8733384
+            ],
+            [
+              34.5814278,
+              33.810491
+            ],
+            [
+              34.5838776,
+              33.7475926
+            ],
+            [
+              34.5926561,
+              33.6850864
+            ],
+            [
+              34.607688,
+              33.6234116
+            ],
+            [
+              34.6288546,
+              33.5630007
+            ],
+            [
+              34.6559951,
+              33.5042766
+            ],
+            [
+              34.6889082,
+              33.4476492
+            ],
+            [
+              34.7273533,
+              33.3935133
+            ],
+            [
+              34.7710532,
+              33.3422457
+            ],
+            [
+              34.8196952,
+              33.2942022
+            ],
+            [
+              34.8729346,
+              33.2497161
+            ],
+            [
+              34.930396,
+              33.2090952
+            ],
+            [
+              35,
+              33.1833333
+            ],
+            [
+              34.95,
+              33.1
+            ],
+            [
+              34.7166667,
+              33.1
+            ],
+            [
+              34.6166667,
+              33.0833333
+            ],
+            [
+              34.5666667,
+              32.8666667
+            ],
+            [
+              34.55,
+              32.7833333
+            ],
+            [
+              34.55,
+              32.7333333
+            ],
+            [
+              34.5140655,
+              32.716458
+            ],
+            [
+              34.4772202,
+              32.7017269
+            ],
+            [
+              34.4412088,
+              32.6856117
+            ],
+            [
+              34.4061048,
+              32.6681453
+            ],
+            [
+              34.3719795,
+              32.6493638
+            ],
+            [
+              34.3389023,
+              32.6293056
+            ],
+            [
+              34.3069403,
+              32.6080117
+            ],
+            [
+              34.276158,
+              32.5855259
+            ],
+            [
+              34.2466175,
+              32.5618941
+            ],
+            [
+              34.2183782,
+              32.5371646
+            ],
+            [
+              34.1914967,
+              32.5113879
+            ],
+            [
+              34.1660266,
+              32.4846167
+            ],
+            [
+              34.1420185,
+              32.4569056
+            ],
+            [
+              34.1195201,
+              32.428311
+            ],
+            [
+              34.0985755,
+              32.3988911
+            ],
+            [
+              34.0792259,
+              32.3687058
+            ],
+            [
+              34.0615089,
+              32.3378163
+            ],
+            [
+              34.0454588,
+              32.3062854
+            ],
+            [
+              34.0311063,
+              32.2741769
+            ],
+            [
+              34.0184788,
+              32.2415559
+            ],
+            [
+              34.0075997,
+              32.2084883
+            ],
+            [
+              33.9984893,
+              32.1750411
+            ],
+            [
+              33.9911639,
+              32.1412816
+            ],
+            [
+              33.9856363,
+              32.107278
+            ],
+            [
+              33.9819155,
+              32.0730986
+            ],
+            [
+              33.9800072,
+              32.0388124
+            ],
+            [
+              33.979913,
+              32.0044881
+            ],
+            [
+              33.9816312,
+              31.9701947
+            ],
+            [
+              33.9851561,
+              31.9360009
+            ],
+            [
+              33.9904789,
+              31.9019752
+            ],
+            [
+              33.9975868,
+              31.8681856
+            ],
+            [
+              34,
+              31.8333333
+            ],
+            [
+              33.9833333,
+              31.8333333
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "israel-telaviv-fir-west-2026",
+      "properties": {
+        "name": "Israel / Tel Aviv FIR — improved AIP offshore reference (not official SRR polygon)",
+        "country": "Israel",
+        "region": "Tel Aviv / JRCC Haifa",
+        "kind": "FIR-linked SRR reference",
+        "completeness": "Published AIP anchor points; 46 NM BGN arc; generalized coastline-shaped northern segment (LINE, not polygon)",
+        "geometry_status": "partial_reference_with_modelled_coastline",
+        "color": "#33b3ff",
+        "source_date": "2026-08-06",
+        "notes": "Israel AIP ENR 2.1 effective 06 August 2026: southern geodesic radius 46 NM on WGS84 about BGN DVOR 32°00'47.2N 034°52'31.3E; northern boundary from 32°43N 034°32E to 33°06N 034°35E described as 27 NM coastline-parallel. Intermediate points are modelled from GSHHG intermediate-resolution coastline and smoothly constrained to the AIP's published endpoints; AIP does not publish their exact path. Nearest-shore distances therefore are NOT uniformly 27NM. For GIS reference only. Screenshot-derived or Global SAR Hub proprietary coordinates were not used.",
+        "source_url": "https://e-aip.azurefd.net/2026-08-06-AIRAC/html/eAIP/LL-ENR-2.1-en-GB.html",
+        "status": "PUBLISHED_AIP_VERTICES_AND_GEODESIC_46NM_ARC_PLUS_GENERALIZED_NORTHERN_27NM_PARALLEL_SHAPE",
+        "confidence": "AIP exact vertices and BGN DVOR reference. The coastline-parallel portion is a cartographic approximation based on GSHHG intermediate coastline, preserving both published AIP endpoints. It is not an authenticated 27 NM geodesic offset or GISIS SRR polygon. Southern circular arc upgraded to WGS84 ellipsoidal geodesic; published endpoints preserved (approximately 45.98 and 45.57 NM from BGN due AIP coordinate rounding).",
+        "processing_notes": {
+          "main_reference": "Israel AIP ENR 2.1 effective 2026-08-06",
+          "coast_source": "GSHHG intermediate coastline via Basemap 2.0 (GSHHS i)",
+          "coastal_geometry_method": "Local AEQD projected offshore offset 27 NM, interpolated and curvature correction constrained to both official AIP endpoints; intermediate line approx only.",
+          "model_points": 27,
+          "source_resolution": "GSHHG intermediate approx 1:250,000; generalized coastline",
+          "audited_utc": "2026-11-22",
+          "accuracy_warning": "Not an official digitized AIP 27NM offset nor IMO GISIS SRR geometry. Source anchors may not be exactly 27NM from modern coastline.",
+          "southern_arc": "Recomputed 2026-11-22 with WGS84 ellipsoid (pyproj Geod): 47 interior arc points exactly 46 NM geodesic radius from published BGN DVOR location. Two AIP endpoint coordinates preserved without snapping."
+        }
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            34.21666667,
+            31.3
+          ],
+          [
+            34,
+            31.83333333
+          ],
+          [
+            33.99364555,
+            31.85529147
+          ],
+          [
+            33.98847684,
+            31.87747774
+          ],
+          [
+            33.98407346,
+            31.899784
+          ],
+          [
+            33.98043975,
+            31.922191
+          ],
+          [
+            33.97757942,
+            31.94467938
+          ],
+          [
+            33.9754955,
+            31.96722969
+          ],
+          [
+            33.97419037,
+            31.98982244
+          ],
+          [
+            33.97366573,
+            32.01243806
+          ],
+          [
+            33.9739226,
+            32.03505696
+          ],
+          [
+            33.97496134,
+            32.05765953
+          ],
+          [
+            33.97678162,
+            32.08022615
+          ],
+          [
+            33.97938245,
+            32.10273725
+          ],
+          [
+            33.98276213,
+            32.12517325
+          ],
+          [
+            33.9869183,
+            32.14751465
+          ],
+          [
+            33.99184791,
+            32.16974201
+          ],
+          [
+            33.99754723,
+            32.19183598
+          ],
+          [
+            34.00401185,
+            32.2137773
+          ],
+          [
+            34.01123668,
+            32.23554683
+          ],
+          [
+            34.01921596,
+            32.2571256
+          ],
+          [
+            34.02794327,
+            32.27849474
+          ],
+          [
+            34.03741149,
+            32.29963559
+          ],
+          [
+            34.04761286,
+            32.32052965
+          ],
+          [
+            34.05853896,
+            32.34115865
+          ],
+          [
+            34.07018071,
+            32.36150452
+          ],
+          [
+            34.08252839,
+            32.38154943
+          ],
+          [
+            34.09557164,
+            32.4012758
+          ],
+          [
+            34.10929947,
+            32.42066633
+          ],
+          [
+            34.12370025,
+            32.43970399
+          ],
+          [
+            34.13876176,
+            32.45837206
+          ],
+          [
+            34.15447116,
+            32.47665411
+          ],
+          [
+            34.17081503,
+            32.49453407
+          ],
+          [
+            34.18777935,
+            32.51199621
+          ],
+          [
+            34.20534953,
+            32.52902514
+          ],
+          [
+            34.22351044,
+            32.54560585
+          ],
+          [
+            34.24224637,
+            32.56172372
+          ],
+          [
+            34.26154112,
+            32.57736454
+          ],
+          [
+            34.28137792,
+            32.5925145
+          ],
+          [
+            34.30173954,
+            32.60716022
+          ],
+          [
+            34.32260822,
+            32.62128876
+          ],
+          [
+            34.34396577,
+            32.63488762
+          ],
+          [
+            34.3657935,
+            32.64794478
+          ],
+          [
+            34.3880723,
+            32.66044869
+          ],
+          [
+            34.41078263,
+            32.67238828
+          ],
+          [
+            34.43390454,
+            32.68375296
+          ],
+          [
+            34.45741772,
+            32.69453269
+          ],
+          [
+            34.48130144,
+            32.70471789
+          ],
+          [
+            34.50553465,
+            32.71429954
+          ],
+          [
+            34.53333333,
+            32.71666667
+          ],
+          [
+            34.53270366,
+            32.73141026
+          ],
+          [
+            34.53207398,
+            32.74615385
+          ],
+          [
+            34.53144431,
+            32.76089744
+          ],
+          [
+            34.53152903,
+            32.77564103
+          ],
+          [
+            34.53234411,
+            32.79038462
+          ],
+          [
+            34.53315919,
+            32.80512821
+          ],
+          [
+            34.53397426,
+            32.8198718
+          ],
+          [
+            34.53359977,
+            32.83461539
+          ],
+          [
+            34.5312341,
+            32.84935898
+          ],
+          [
+            34.52981685,
+            32.86410257
+          ],
+          [
+            34.52934675,
+            32.87884616
+          ],
+          [
+            34.52887665,
+            32.89358975
+          ],
+          [
+            34.52840655,
+            32.90833334
+          ],
+          [
+            34.52793645,
+            32.92307692
+          ],
+          [
+            34.52746634,
+            32.93782051
+          ],
+          [
+            34.5273875,
+            32.9525641
+          ],
+          [
+            34.53099036,
+            32.96730769
+          ],
+          [
+            34.53459322,
+            32.98205128
+          ],
+          [
+            34.53819608,
+            32.99679487
+          ],
+          [
+            34.54179894,
+            33.01153846
+          ],
+          [
+            34.5454018,
+            33.02628205
+          ],
+          [
+            34.54939122,
+            33.04102564
+          ],
+          [
+            34.55787675,
+            33.05576923
+          ],
+          [
+            34.56636227,
+            33.07051282
+          ],
+          [
+            34.5748478,
+            33.08525641
+          ],
+          [
+            34.58333333,
+            33.1
+          ],
+          [
+            35.1,
+            33.1
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "egypt-cairo-fir-med-2014",
+      "properties": {
+        "name": "Egypt / Cairo FIR — northern and eastern Mediterranean border (2014 reference)",
+        "country": "Egypt",
+        "region": "Cairo / JRCC Cairo",
+        "kind": "FIR-linked SRR reference",
+        "completeness": "Partial boundary LINE only; no polygon",
+        "geometry_status": "historical_partial_reference",
+        "color": "#eeb54f",
+        "source_date": "2014-05-31",
+        "notes": "From ICAO MID ATM SG/1-WP/7 (2014). Historical proposal/working paper, not verified against current 2026 AIP. Marine northern / eastern boundary shown; landward boundary omitted.",
+        "source_url": "https://www.icao.int/MID/Documents/2014/ATM%20SG1/WP%207.pdf",
+        "status": "HISTORICAL_2014_PARTIAL",
+        "confidence": "Historical ICAO air-navigation plan data; current 2026 Egyptian AIP boundary not verified."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            24.1666667,
+            34
+          ],
+          [
+            27.1666667,
+            34
+          ],
+          [
+            30,
+            33.5
+          ],
+          [
+            33.9833333,
+            31.8333333
+          ],
+          [
+            34.5,
+            31.6
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "malta-fir-srr-2026",
+      "properties": {
+        "name": "Malta — Malta FIR / SRR reference",
+        "country": "Malta",
+        "region": "Malta",
+        "kind": "Published FIR coincident with SAR responsibility",
+        "color": "#e4a65b",
+        "completeness": "Closed published FIR polygon (five AIP vertices)",
+        "geometry_status": "source_fir_reference",
+        "source_date": "2026-06-11",
+        "source_url": "https://www.transport.gov.mt/LM_AIP_2026_83_EFF_11_JUN_2026-2.pdf-f11582",
+        "status": "PUBLISHED_FIR_COORDINATES_SRR_CO-INCIDENT_AIP_GEN36",
+        "notes": "Malta AIP ENR 2.1 defines LMMM FIR as 363000N0113000E, 363000N0190000E, 342000N0233500E, 342000N0113000E. AIP GEN 3.6 states Malta SRR coincides with Malta FIR. Direct AIP polygon; reference, not GISIS export."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.5,
+              36.5
+            ],
+            [
+              19,
+              36.5
+            ],
+            [
+              23.58333333,
+              34.33333333
+            ],
+            [
+              11.5,
+              34.33333333
+            ],
+            [
+              11.5,
+              36.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "greece-athinai-fir-med-offshore",
+      "properties": {
+        "name": "Greece — Athens FIR / maritime SRR offshore boundary (partial)",
+        "country": "Greece",
+        "region": "Athinai / JRCC Piraeus",
+        "kind": "Published FIR offshore reference",
+        "color": "#9b8ce6",
+        "completeness": "Offshore western/southern FIR boundary only; not closed SRR polygon",
+        "geometry_status": "partial_reference",
+        "source_date": "2025-01-01",
+        "status": "PUBLISHED_OFFSHORE_FIR_COORDINATES_PARTIAL",
+        "source_url": "https://hnhs.gr/wp-content/uploads/2024/12/2025_AnnualNM_EN.pdf",
+        "notes": "Greek Hydrographic Service Annual Notices to Mariners 14/2025 says maritime SRR is Athens FIR. Offshore vertices 3605N03000E, 3330N03000E, 3400N02710E, 3400N02410E, 3420N02335E, 3630N01900E, 4025N01900E from Greece AIP ENR 2.1 / Eurocontrol LSSIP 2022. Remaining land and disputed Aegean boundary omitted."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            30,
+            36.08333333
+          ],
+          [
+            30,
+            33.5
+          ],
+          [
+            27.16666667,
+            34
+          ],
+          [
+            24.16666667,
+            34
+          ],
+          [
+            23.58333333,
+            34.33333333
+          ],
+          [
+            19,
+            36.5
+          ],
+          [
+            19,
+            40.41666667
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lebanon-beirut-fir-med-offshore-2023",
+      "properties": {
+        "name": "Lebanon — Beirut FIR seaward reference (partial)",
+        "country": "Lebanon",
+        "region": "Beirut",
+        "kind": "FIR offshore reference (SAR status not authenticated)",
+        "color": "#49c5b5",
+        "completeness": "Part of offshore Lebanon FIR line with interpolated 45 NM arc; no enclosed area",
+        "geometry_status": "partial_reference",
+        "source_date": "2023-11-05",
+        "status": "2023_ICAO_OFFSHORE_45NM_ARC_APPROXIMATED",
+        "source_url": "https://www.icao.int/MID/Documents/2023/ATM%20SG9/WP5.pdf",
+        "notes": "ICAO MID ATM SG/9 WP5 specifies Beirut FIR offshore 343800N0354300E, 343310N0353548E, semicircular 45 NM arc centered 334827N0352910E to 330600N0345300E, with a coast-parallel 12 NM segment. This is approximate arc only; onshore / 12 NM coastline-parallel geometry omitted. FIR ≠ automatically validated maritime SRR."
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            35.71666667,
+            34.63333333
+          ],
+          [
+            35.59666667,
+            34.55277778
+          ],
+          [
+            35.52993073,
+            34.55611746
+          ],
+          [
+            35.46315657,
+            34.55675399
+          ],
+          [
+            35.39650935,
+            34.55332021
+          ],
+          [
+            35.33035755,
+            34.54583509
+          ],
+          [
+            35.2650667,
+            34.53434004
+          ],
+          [
+            35.20099719,
+            34.51889859
+          ],
+          [
+            35.13850215,
+            34.49959605
+          ],
+          [
+            35.07792533,
+            34.47653901
+          ],
+          [
+            35.01959913,
+            34.44985467
+          ],
+          [
+            34.96384264,
+            34.41969011
+          ],
+          [
+            34.91095984,
+            34.38621142
+          ],
+          [
+            34.86123788,
+            34.34960273
+          ],
+          [
+            34.81494547,
+            34.31006511
+          ],
+          [
+            34.77233143,
+            34.26781543
+          ],
+          [
+            34.73362336,
+            34.22308506
+          ],
+          [
+            34.69902648,
+            34.1761186
+          ],
+          [
+            34.66872257,
+            34.12717242
+          ],
+          [
+            34.64286914,
+            34.07651327
+          ],
+          [
+            34.62159869,
+            34.0244167
+          ],
+          [
+            34.60501812,
+            33.97116559
+          ],
+          [
+            34.59320839,
+            33.91704853
+          ],
+          [
+            34.58622423,
+            33.86235823
+          ],
+          [
+            34.58409404,
+            33.80738997
+          ],
+          [
+            34.58681993,
+            33.75243993
+          ],
+          [
+            34.59437795,
+            33.69780362
+          ],
+          [
+            34.60671838,
+            33.64377433
+          ],
+          [
+            34.6237662,
+            33.59064151
+          ],
+          [
+            34.64542167,
+            33.53868932
+          ],
+          [
+            34.67156104,
+            33.48819508
+          ],
+          [
+            34.70203736,
+            33.43942787
+          ],
+          [
+            34.73668139,
+            33.39264711
+          ],
+          [
+            34.7753026,
+            33.34810128
+          ],
+          [
+            34.81769033,
+            33.30602659
+          ],
+          [
+            34.86361488,
+            33.26664587
+          ],
+          [
+            34.91282887,
+            33.23016735
+          ],
+          [
+            34.88333333,
+            33.1
+          ]
+        ]
+      }
+    }
+  ]
+}
