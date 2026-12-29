@@ -23,13 +23,13 @@
     if(typeof map==='undefined'||typeof L==='undefined'||!map.addLayer)return;
     if(layer)layer.remove();if(control)control.remove();
     layer=L.layerGroup().addTo(map);
-    const popup=document.createElement('div');popup.style.cssText='font:15px/1.65 Arial,sans-serif;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere';
+    const popup=document.createElement('div');popup.style.cssText='font:15px/1.65 Arial,sans-serif;width:270px;max-width:calc(100vw - 100px);color:#133346;white-space:pre-wrap;overflow-wrap:anywhere';
     const heading=document.createElement('strong');heading.textContent='COSPAS-SARSAT · '+value.source;
     const position=document.createElement('div');position.textContent=value.lat.toFixed(6)+', '+value.lon.toFixed(6);
     const description=document.createElement('div');description.textContent=(value.reported||'')+'\nReported estimated error: '+(value.error||'not provided')+(value.msg?'\nMSG '+value.msg:'');
     const note=document.createElement('div');note.textContent='Reported position only · no preferred source or search area inferred.';
     popup.append(heading,position,description,note);
-    const marker=L.circleMarker([value.lat,value.lon],{radius:9,color:'#f1c377',weight:3,fillColor:'#1b827f',fillOpacity:.9}).addTo(layer).bindPopup(popup);
+    const marker=L.circleMarker([value.lat,value.lon],{radius:9,color:'#f1c377',weight:3,fillColor:'#1b827f',fillOpacity:.9}).addTo(layer).bindPopup(popup,{minWidth:260,maxWidth:340,className:'jrcc-point-popup'});
     control=L.control({position:'topright'});
     control.onAdd=function(){
       const box=L.DomUtil.create('div','jrcc-point-notice');box.style.cssText='background:#102b39;color:#e6f6f4;border:1px solid #8bcbbd;border-radius:12px;padding:12px 15px;max-width:310px;font:15px/1.6 Arial,sans-serif;box-shadow:0 4px 15px #0005';
