@@ -1536,6 +1536,10 @@ function draw(){
     bindControlledPopup(l,o.driftGroupId?clean(driftGroups.get(o.driftGroupId).name)+'<br>'+clean('Incident start → datum · '+(o.driftForecastTime||'')+' UTC'):
       clean(o.name)+' · '+o.type+' · '+o.buffer+' NM buffer'+
       (invalidPolygon?'<br>⚠ Polygon geometry needs review. Select Edit in Map objects to repair its vertex order.':''));
+    if(o.jrccPointKey&&o.type==='Point'){
+      const label=document.createElement('span');label.textContent=o.name;
+      l.bindTooltip(label,{permanent:true,direction:'top',offset:[0,-36]});
+    }
     if(o.driftGroupId&&o.type==='Route')l.bindTooltip(o.name+' · '+total(o.points).toFixed(2)+' NM',{permanent:false,sticky:true,className:'drift-hover-tooltip'});
     if(o.driftGroupId&&o.type==='Point')l.bindTooltip(o.name,{permanent:true,direction:o.driftRole==='incident'?'bottom':'top',className:o.driftRole==='datum'?'drift-datum-tip':'drift-start-label'}).openTooltip();
     if(o.type!=='Point'&&!o.driftGroupId)o.points.forEach((p,i)=>{
@@ -3872,4 +3876,4 @@ function zoomIsraelGaza(){
 }
 /* On launch load Israel by default. Coast context is explicitly a visual hypothesis, not certified SRR. */
 if($('srrToggle').checked)toggleSrrReference(true);
-</script><script src="jrcc-point-import.js?v=2"></script></body></html>
+</script><script src="jrcc-point-import.js?v=3"></script></body></html>

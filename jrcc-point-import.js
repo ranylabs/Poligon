@@ -1,7 +1,7 @@
-/* Read-only JRCC point handoff. Does not write project objects or storage. */
+/* Import the reported position through the regular Poligon project store. */
 (function(){
   'use strict';
-  let layer=null,control=null,waiting=null;
+  let waiting=null;
   function receive(){
     const params=new URLSearchParams(location.hash.slice(1)),raw=params.get('jrcc-point');
     if(!raw)return;
@@ -19,26 +19,28 @@
     if(app?.inert){waiting=new MutationObserver(()=>{if(!app.inert){waiting.disconnect();waiting=null;showPoint(value);}});waiting.observe(app,{attributes:true,attributeFilter:['inert']});return;}
     showPoint(value);
   }
-  function showPoint(value){
-    if(typeof map==='undefined'||typeof L==='undefined'||!map.addLayer)return;
-    if(layer)layer.remove();if(control)control.remove();
-    layer=L.layerGroup().addTo(map);
-    const popup=document.createElement('div');popup.style.cssText='font:15px/1.65 Arial,sans-serif;width:270px;max-width:calc(100vw - 100px);color:#133346;white-space:pre-wrap;overflow-wrap:anywhere';
-    const heading=document.createElement('strong');heading.textContent='COSPAS-SARSAT · '+value.source;
-    const position=document.createElement('div');position.textContent=value.lat.toFixed(6)+', '+value.lon.toFixed(6);
-    const description=document.createElement('div');description.textContent=(value.reported||'')+'\nReported estimated error: '+(value.error||'not provided')+(value.msg?'\nMSG '+value.msg:'');
-    const note=document.createElement('div');note.textContent='Reported position only · no preferred source or search area inferred.';
-    popup.append(heading,position,description,note);
-    const marker=L.circleMarker([value.lat,value.lon],{radius:9,color:'#f1c377',weight:3,fillColor:'#1b827f',fillOpacity:.9}).addTo(layer).bindPopup(popup,{minWidth:260,maxWidth:340,className:'jrcc-point-popup'});
-    control=L.control({position:'topright'});
-    control.onAdd=function(){
-      const box=L.DomUtil.create('div','jrcc-point-notice');box.style.cssText='background:#102b39;color:#e6f6f4;border:1px solid #8bcbbd;border-radius:12px;padding:12px 15px;max-width:310px;font:15px/1.6 Arial,sans-serif;box-shadow:0 4px 15px #0005';
-      const title=document.createElement('strong');title.textContent='JRCC · '+value.source;
-      const text=document.createElement('div');text.textContent='נקודה מדווחת מהודעת COSPAS. שכבת צפייה זמנית; הפרויקט לא השתנה.';text.dir='rtl';
-      const button=document.createElement('button');button.type='button';button.textContent='סגירת הנקודה';button.style.cssText='margin-top:8px;padding:6px 12px;border:1px solid #a4c9c3;background:#204e55;color:white;border-radius:7px;cursor:pointer;font:15px Arial';
-      button.addEventListener('click',()=>{layer.remove();control.remove();layer=null;control=null;});box.append(title,text,button);L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);return box;
-    };
-    control.addTo(map);map.setView([value.lat,value.lon],Math.max(9,map.getZoom()),{animate:false});marker.openPopup();
+  async function showPoint(value){
+    if(typeof map==='undefined'||typeof save!=='function')return;
+    if(value.msg&&!/^\d{1,12}$/.test(value.msg))return;
+    const key=JSON.stringify([value.msg||'',value.source,value.lat,value.lon]);
+    let point=objects.find(o=>o.jrccPointKey===key);
+    const now=new Date().toISOString();
+    if(!point){
+      point={
+        name:['COSPAS',value.msg&&'MSG '+value.msg,value.source].filter(Boolean).join(' · '),
+        type:'Point',points:[[value.lat,value.lon]],color:'#37bcad',buffer:0,
+        quickMarker:true,autoLoad:true,visible:true,archived:false,
+        createdAt:now,lastActivatedAt:now,jrccPointKey:key,
+        jrccSource:value.source,jrccReported:value.reported||'',jrccError:value.error||''
+      };
+      objects.push(point);
+    }else{
+      point.visible=true;point.archived=false;point.lastActivatedAt=now;
+    }
+    const persisted=await save();
+    draw();revealSavedWorkspace(false);
+    map.setView(point.points[0],Math.max(9,map.getZoom()),{animate:false});
+    notifyWorkspace(persisted?'נשמר באובייקטי המפה · '+point.name:'השמירה במכשיר נכשלה. אפשר לייצא את הפרויקט לקובץ JSON.');
   }
   addEventListener('hashchange',receive);receive();
 })();
