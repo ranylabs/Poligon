@@ -3440,6 +3440,10 @@ async function initializeSavedWorkspace(){
   });
   const now=new Date().toISOString();
   objects=normalizeDriftGroupState(goodObjects).map(o=>{
+   // Earlier JRCC imports were pinned automatically. Adopt the ordinary point default once.
+   if(o.type==='Point' && o.jrccPointKey && o.jrccImportVersion==null){
+     o={...o,autoLoad:false,jrccImportVersion:2};
+   }
    const archived=o.archived===true||!o.autoLoad;
    return {...o,archived,visible:!archived,
     archivedAt:archived?(o.archivedAt||now):o.archivedAt};
@@ -3876,4 +3880,4 @@ function zoomIsraelGaza(){
 }
 /* On launch load Israel by default. Coast context is explicitly a visual hypothesis, not certified SRR. */
 if($('srrToggle').checked)toggleSrrReference(true);
-</script><script src="jrcc-point-import.js?v=3"></script></body></html>
+</script><script src="jrcc-point-import.js?v=4"></script></body></html>

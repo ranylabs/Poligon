@@ -29,7 +29,7 @@
       point={
         name:['COSPAS',value.msg&&'MSG '+value.msg,value.source].filter(Boolean).join(' · '),
         type:'Point',points:[[value.lat,value.lon]],color:'#37bcad',buffer:0,
-        quickMarker:true,autoLoad:true,visible:true,archived:false,
+        quickMarker:true,autoLoad:false,visible:true,archived:false,jrccImportVersion:2,
         createdAt:now,lastActivatedAt:now,jrccPointKey:key,
         jrccSource:value.source,jrccReported:value.reported||'',jrccError:value.error||''
       };
